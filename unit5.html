@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en" data-unit="5">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Structures, Dynamic Memory &amp; Files — C · 26CSE1002J</title>
+<meta name="description" content="Unit 5 of the C course: structures, arrays of structures, dynamic memory with malloc, calloc and realloc, and file handling.">
+<script>try{var t=localStorage.getItem("c-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Inter+Tight:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body id="top">
+<div id="bar" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<a class="brand" href="index.html" aria-label="C course home"><span class="mk">C</span><span class="bt"><b>Problem Solving</b><span>26CSE1002J</span></span></a>
+<nav aria-label="Course units">
+<a href="unit1.html"><i>1</i> <span>Types</span></a>
+<a href="unit2.html"><i>2</i> <span>Functions</span></a>
+<a href="unit3.html"><i>3</i> <span>Arrays</span></a>
+<a href="unit4.html"><i>4</i> <span>Loops</span></a>
+<a href="unit5.html" aria-current="page"><i>5</i> <span>Structs</span></a>
+</nav>
+<button class="tbtn" data-theme-btn aria-pressed="false" aria-label="Switch between day and night theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic-moon" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><g class="ic-sun" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></g></svg><span class="tt">Night</span></button>
+</header>
+<section class="uhero wrap">
+<a class="crumb" href="index.html">← Course map</a>
+<p class="kick" style="margin-top:16px"><b>[05]</b> Chapter 5 of 05 / 12 sessions</p>
+<h1>Structures, Dynamic Memory &amp; Files</h1>
+<p class="lead">Real data has fields, real sizes are unknown until the program runs, and real work must survive the process ending. Structures, the heap and files — the last layer of the course.</p>
+<div class="umeta"><div><b>Unit</b><span>V</span></div><div><b>Sessions</b><span>S1–S12</span></div><div><b>Assessment</b><span>CLA-2 / CLA-3</span></div><div><b>Builds on</b><span>Units I–IV</span></div></div>
+</section>
+<div class="frame">
+<nav class="rail" aria-label="Sessions in this unit"><p class="rl"><span>Sessions</span><span>12</span></p><ol><li><a href="#u5s1"><b>S1</b><span>Structs</span></a></li><li><a href="#u5s2"><b>S2</b><span>Struct arrays</span></a></li><li><a href="#u5s3"><b>S3</b><span>Nested structs</span></a></li><li><a href="#u5s4"><b>S4</b><span>Structs & functions</span></a></li><li><a href="#u5s5"><b>S5</b><span>Struct pointers</span></a></li><li><a href="#u5s6"><b>S6</b><span>malloc / free</span></a></li><li><a href="#u5s7"><b>S7</b><span>calloc / realloc</span></a></li><li><a href="#u5s8"><b>S8</b><span>Growable array</span></a></li><li><a href="#u5s9"><b>S9</b><span>File I/O</span></a></li><li><a href="#u5s10"><b>S10</b><span>Line input</span></a></li><li><a href="#u5s11"><b>S11</b><span>Worked records</span></a></li><li><a href="#u5s12"><b>S12</b><span>Review</span></a></li></ol><p class="rp"></p></nav>
+<main class="art" id="main">
+<p class="intro"><p>Unit 5 is where a program stops being a calculation and becomes a tool: it owns records, decides its own memory size, and leaves data behind. Every example is compiled and run; the file programs create their files in the working directory.</p></p>
+
+<article class="sess" id="u5s1" data-sid="u5s1" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S1</b> 50 min</p>
+<h2>Structures: grouping a record</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Define a struct type, create objects, and access members with the dot.</span></p>
+<p>An array groups values of the <b>same</b> type. A structure groups values of <b>different</b> types under one name. A student is a roll number, a name and a CGPA; those three belong together because they describe one record.</p><figure class="code"><div class="cap"><b>struct1.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-kw">struct</span> Student {
+    <span class="tok-ty">int</span> roll;
+    <span class="tok-ty">char</span> name[<span class="tok-num">20</span>];
+    <span class="tok-ty">double</span> cgpa;
+};
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-kw">struct</span> Student s = {<span class="tok-num">101</span>, <span class="tok-str">"Ada"</span>, <span class="tok-num">8.7</span>};
+
+    <span class="tok-fn">printf</span>(<span class="tok-str">"%d %s %.2f\n"</span>, s.roll, s.name, s.cgpa);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"sizeof struct Student = %zu bytes\n"</span>, <span class="tok-kw">sizeof</span>(<span class="tok-kw">struct</span> Student));
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>101 Ada 8.70
+sizeof struct Student = 32 bytes</pre></div><p>The declaration creates a <b>type</b>, not a variable. <code>struct Student</code> is the type name; <code>s</code> is one object of that type. Members are reached with a dot: <code>s.roll</code>, <code>s.name</code>. Because <code>name</code> is an array, <code>s.name</code> already denotes the array; you do not add <code>&amp;</code> when printing it with <code>%s</code>.</p><div class="tw"><table class=""><caption>What is inside the struct</caption><thead><tr><th>Member</th><th>Type</th><th>Bytes (typical)</th><th>Access</th></tr></thead><tbody><tr><td><code>roll</code></td><td><code>int</code></td><td>4</td><td><code>s.roll</code></td></tr><tr><td><code>name</code></td><td><code>char[20]</code></td><td>20</td><td><code>s.name</code></td></tr><tr><td><code>cgpa</code></td><td><code>double</code></td><td>8</td><td><code>s.cgpa</code></td></tr><tr><td>padding</td><td>—</td><td>0–7</td><td>invisible; keeps <code>double</code> aligned</td></tr></tbody></table></div><p>The total is often larger than the sum of the members because the compiler inserts padding so each member starts at a suitable boundary. <code>sizeof</code> reports the real size; do not compute it by adding fields.</p><div class="call note"><b class="lab">Declare the type before you use it</b><p>The <code>struct</code> definition must appear before any declaration that uses it, usually above <code>main</code> or in a header. The definition ends with a semicolon — a missing one produces a confusing cascade of errors on the next line.</p></div><div class="call pit"><b class="lab">Comparing structs with == does not compile</b><p>C has no built-in structural equality. <code>s1 == s2</code> is invalid. Compare members one by one, or compare a meaningful key such as <code>roll</code>. For strings inside the struct, use <code>strcmp</code>, not <code>==</code>.</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>How do you access the <code>cgpa</code> member of a <code>struct Student</code> variable named <code>s</code>?<details class="qa"><summary>Answer</summary><div><p><code>s.cgpa</code>. The dot is the member operator; it binds tightly, so <code>s.cgpa + 1</code> adds to the value.</p></div></details></li><li>Why is <code>sizeof(struct Student)</code> not necessarily 4 + 20 + 8?<details class="qa"><summary>Answer</summary><div><p>Alignment padding may be inserted between members and at the end. The compiler chooses the layout; <code>sizeof</code> is the only reliable answer.</p></div></details></li><li>Declare an array of 50 <code>struct Student</code>.<details class="qa"><summary>Answer</summary><div><p><code>struct Student cls[50];</code>. Each element is a complete record with its own three members.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u5s2" data-sid="u5s2" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S2</b> 50 min</p>
+<h2>Arrays of structures</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Store a table of records and search it with the field you care about.</span></p>
+<p>An array of structures is the natural home for a table of records. Each element is a struct; the dot reaches into one record, the index selects which record.</p><figure class="code"><div class="cap"><b>structarr.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-kw">struct</span> Student {
+    <span class="tok-ty">int</span> roll;
+    <span class="tok-ty">char</span> name[<span class="tok-num">20</span>];
+    <span class="tok-ty">double</span> cgpa;
+};
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-kw">struct</span> Student cls[<span class="tok-num">3</span>] = {
+        {<span class="tok-num">101</span>, <span class="tok-str">"Ada"</span>,   <span class="tok-num">8.7</span>},
+        {<span class="tok-num">102</span>, <span class="tok-str">"Grace"</span>, <span class="tok-num">9.1</span>},
+        {<span class="tok-num">103</span>, <span class="tok-str">"Linus"</span>, <span class="tok-num">7.4</span>}
+    };
+    <span class="tok-ty">int</span> top = <span class="tok-num">0</span>;
+
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> i = <span class="tok-num">0</span>; i &lt; <span class="tok-num">3</span>; i++) {
+        <span class="tok-fn">printf</span>(<span class="tok-str">"%3d  %-8s %.2f\n"</span>, cls[i].roll, cls[i].name, cls[i].cgpa);
+        <span class="tok-kw">if</span> (cls[i].cgpa &gt; cls[top].cgpa) top = i;
+    }
+    <span class="tok-fn">printf</span>(<span class="tok-str">"topper: %s\n"</span>, cls[top].name);
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>101  Ada      8.70
+102  Grace    9.10
+103  Linus    7.40
+topper: Grace</pre></div><p>The initialiser nests: an outer brace for the array, an inner brace for each record. The topper search is the running-maximum pattern from Unit 3, with <code>cls[i].cgpa</code> as the value being compared. Keeping the <em>index</em> <code>top</code> rather than copying the record is cheaper and lets you print any field.</p><div class="trace"><table><caption>Following the topper search</caption><thead><tr><th>i</th><th>Name</th><th>CGPA</th><th>Best so far</th><th>Index</th></tr></thead><tbody><tr><td>0</td><td>Ada</td><td>8.7</td><td>8.7</td><td>0</td></tr><tr><td>1</td><td>Grace</td><td>9.1</td><td>9.1</td><td>1</td></tr><tr><td>2</td><td>Linus</td><td>7.4</td><td>9.1</td><td>1</td></tr></tbody></table></div><div class="call key"><b class="lab">Designated initialisers make tables readable</b><p>C99 allows <code>{.roll = 101, .name = "Ada", .cgpa = 8.7}</code>. It is more verbose but immune to field reordering. In a handwritten exam, the positional form is fine; in real code, designated initialisers prevent a whole class of silent bugs.</p></div><div class="call pit"><b class="lab">An array of structs is not an array of pointers</b><p><code>cls[i].name</code> is a <code>char</code> array inside the record, copied with the record. If you instead store <code>char *name</code>, each record holds an address and you must manage the string's lifetime separately. For fixed-size names, the array member is simpler and safer.</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>How do you print the roll number of the second student?<details class="qa"><summary>Answer</summary><div><p><code>printf("%d", cls[1].roll);</code> — index 1 is the second element.</p></div></details></li><li>Write a loop that counts students with CGPA at least 8.<details class="qa"><summary>Answer</summary><div><p><code>int c = 0; for (int i = 0; i &lt; 3; i++) if (cls[i].cgpa &gt;= 8.0) c++;</code>.</p></div></details></li><li>Why keep the index of the best student rather than a copy of the record?<details class="qa"><summary>Answer</summary><div><p>An index is one integer and still identifies every field. Copying the struct also works but costs more and makes it harder to update the original record later.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u5s3" data-sid="u5s3" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S3</b> 50 min</p>
+<h2>Nested structures and typedef</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Compose records from smaller records and give the types readable names.</span></p>
+<p>A struct can contain another struct. A student has a date of birth; a date has three integers. Nesting mirrors the data, and access simply chains the dots. <code>typedef</code> gives the type a shorter name so declarations stop repeating <code>struct</code>.</p><figure class="code"><div class="cap"><b>nested.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-kw">typedef</span> <span class="tok-kw">struct</span> {
+    <span class="tok-ty">int</span> d, m, y;
+} Date;
+
+<span class="tok-kw">typedef</span> <span class="tok-kw">struct</span> {
+    <span class="tok-ty">int</span> roll;
+    <span class="tok-ty">char</span> name[<span class="tok-num">16</span>];
+    Date dob;
+} Student;
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    Student s = {<span class="tok-num">101</span>, <span class="tok-str">"Ada"</span>, {<span class="tok-num">10</span>, <span class="tok-num">12</span>, <span class="tok-num">1815</span>}};
+
+    <span class="tok-fn">printf</span>(<span class="tok-str">"%s born %02d/%02d/%04d\n"</span>,
+           s.name, s.dob.d, s.dob.m, s.dob.y);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"roll = %d\n"</span>, s.roll);
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>Ada born 10/12/1815
+roll = 101</pre></div><p><code>Date</code> and <code>Student</code> are now type names in their own right: no <code>struct</code> keyword at the point of use. The initialiser nests in the same order as the members — student roll, name, then the inner date.</p><div class="tw"><table class=""><caption>Three ways to name a struct type</caption><thead><tr><th>Form</th><th>Declaration</th><th>Use</th></tr></thead><tbody><tr><td>tag only</td><td><code>struct Date { … };</code></td><td><code>struct Date d;</code></td></tr><tr><td>typedef</td><td><code>typedef struct { … } Date;</code></td><td><code>Date d;</code></td></tr><tr><td>tag + typedef</td><td><code>typedef struct Date { … } Date;</code></td><td><code>Date d;</code> or <code>struct Date d;</code></td></tr></tbody></table></div><div class="call note"><b class="lab">Why typedef is everywhere in real C</b><p>It shortens declarations and hides whether a type is a struct, an enum or an integer. The Linux kernel uses typedefs sparingly for exactly that reason — hiding the representation can hide costs. For coursework, <code>typedef struct { … } Student;</code> is clear and standard.</p></div><div class="call pit"><b class="lab">Anonymous structs cannot refer to themselves</b><p>A linked list node needs <code>struct Node *next;</code> inside its own definition. That requires a tag: <code>typedef struct Node { struct Node *next; } Node;</code>. The typedef name is not visible until the closing brace.</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>Declare a <code>Date</code> variable named <code>today</code> using the typedef above.<details class="qa"><summary>Answer</summary><div><p><code>Date today = {12, 12, 2026};</code>. No <code>struct</code> keyword is needed.</p></div></details></li><li>How do you access the year of a student's date of birth?<details class="qa"><summary>Answer</summary><div><p><code>s.dob.y</code> — dots chain from the outer object to the inner member.</p></div></details></li><li>Why does a self-referential struct need a tag?<details class="qa"><summary>Answer</summary><div><p>The typedef alias does not exist until the definition ends, so the pointer member must use the tag: <code>struct Node *next;</code>.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u5s4" data-sid="u5s4" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S4</b> 50 min</p>
+<h2>Passing structures to functions</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Choose value or address deliberately, and use <code>-&gt;</code> correctly.</span></p>
+<p>Structs follow the same passing rules as every other type: by value means a copy, by address means access to the original. A struct copy can be large, so functions that only read a record take a <code>const</code> pointer; functions that modify it take a pointer.</p><figure class="code"><div class="cap"><b>passstruct.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-kw">struct</span> Student {
+    <span class="tok-ty">int</span> roll;
+    <span class="tok-ty">char</span> name[<span class="tok-num">20</span>];
+    <span class="tok-ty">double</span> cgpa;
+};
+
+<span class="tok-ty">void</span> show(<span class="tok-kw">struct</span> Student s) {
+    s.cgpa = <span class="tok-num">0</span>;                       <span class="tok-cm">/* changes the copy only */</span>
+    <span class="tok-fn">printf</span>(<span class="tok-str">"inside show: %.2f\n"</span>, s.cgpa);
+}
+
+<span class="tok-ty">void</span> promote(<span class="tok-kw">struct</span> Student *s) {
+    s-&gt;cgpa += <span class="tok-num">0.5</span>;                   <span class="tok-cm">/* changes the caller's struct */</span>
+}
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-kw">struct</span> Student s = {<span class="tok-num">101</span>, <span class="tok-str">"Ada"</span>, <span class="tok-num">8.7</span>};
+
+    show(s);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"after show:   %.2f\n"</span>, s.cgpa);
+
+    promote(&amp;s);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"after promote: %.2f\n"</span>, s.cgpa);
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>inside show: 0.00
+after show:   8.70
+after promote: 9.20</pre></div><p><code>show</code> receives a full copy, so the assignment to <code>s.cgpa</code> dies with the call. <code>promote</code> receives the address and writes through <code>-&gt;</code>, so the change survives. The output is the proof, not a convention.</p><div class="tw"><table class=""><caption>Choosing the parameter form</caption><thead><tr><th>Function does</th><th>Parameter</th><th>Why</th></tr></thead><tbody><tr><td>read only, small struct</td><td><code>struct P s</code></td><td>simple; copying is cheap</td></tr><tr><td>read only, large struct</td><td><code>const struct P *s</code></td><td>avoids a copy and promises no writes</td></tr><tr><td>modify the caller's struct</td><td><code>struct P *s</code></td><td>writes must be visible outside</td></tr><tr><td>modify one member</td><td><code>int *field</code></td><td>narrower contract; caller can pass any int</td></tr></tbody></table></div><div class="call key"><b class="lab"><code>-&gt;</code> is shorthand for a dereference and a dot</b><p><code>s-&gt;cgpa</code> means <code>(*s).cgpa</code>. The parentheses are required because <code>*s.cgpa</code> would try to dereference <code>s.cgpa</code> first. Use <code>-&gt;</code> for pointers and <code>.</code> for objects; mixing them up is a compile error, which is the good news.</p></div><div class="call pit"><b class="lab">Returning a pointer to a local struct</b><p>The same lifetime rule as Unit 2: a local struct lives in the function's frame. Returning <code>&amp;s</code> gives the caller a dangling pointer. Return the struct by value, or allocate it on the heap (S6).</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>Why does <code>show</code> not change the caller's CGPA?<details class="qa"><summary>Answer</summary><div><p>The parameter is a copy of the whole struct. The assignment inside the function changes only that copy.</p></div></details></li><li>Rewrite <code>promote</code>'s body using <code>(*s)</code> instead of <code>-&gt;</code>.<details class="qa"><summary>Answer</summary><div><p><code>(*s).cgpa += 0.5;</code>. The parentheses are essential.</p></div></details></li><li>When would you pass a struct by value deliberately?<details class="qa"><summary>Answer</summary><div><p>For a small struct when the function should work on a snapshot and cannot affect the caller — for example a comparison or formatting helper. It is also simpler for beginners.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u5s5" data-sid="u5s5" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S5</b> 50 min</p>
+<h2>Pointers to structures and the arrow</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Reach a record through its address without copying it.</span></p>
+<p>A pointer to a struct is the normal way to refer to a record without copying it. The arrow operator reaches a member through the pointer; the dot still works after an explicit dereference.</p><figure class="code"><div class="cap"><b>ptrstruct.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-kw">struct</span> Point {
+    <span class="tok-ty">int</span> x, y;
+};
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-kw">struct</span> Point p = {<span class="tok-num">2</span>, <span class="tok-num">3</span>};
+    <span class="tok-kw">struct</span> Point *q = &amp;p;
+
+    <span class="tok-fn">printf</span>(<span class="tok-str">"q-&gt;x = %d, q-&gt;y = %d\n"</span>, q-&gt;x, q-&gt;y);
+    q-&gt;x = <span class="tok-num">10</span>;
+    <span class="tok-fn">printf</span>(<span class="tok-str">"p.x after write = %d\n"</span>, p.x);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"(*q).y = %d\n"</span>, (*q).y);
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>q-&gt;x = 2, q-&gt;y = 3
+p.x after write = 10
+(*q).y = 3</pre></div><p>There is one <code>Point</code> in memory. <code>q</code> holds its address; <code>q-&gt;x</code> is the same object as <code>p.x</code>. Writing through either changes the single record. This is why pointers to structs are everywhere in real C: they avoid copies and allow the callee to modify the original.</p><div class="trace"><table><caption>One object, two ways to name it</caption><thead><tr><th>Expression</th><th>Meaning</th><th>Type</th><th>Value</th></tr></thead><tbody><tr><td><code>p</code></td><td>the struct itself</td><td><code>struct Point</code></td><td><code>{10, 3}</code></td></tr><tr><td><code>&amp;p</code></td><td>address of the struct</td><td><code>struct Point *</code></td><td>some address</td></tr><tr><td><code>q</code></td><td>the same address</td><td><code>struct Point *</code></td><td>that address</td></tr><tr><td><code>q-&gt;x</code></td><td>member through pointer</td><td><code>int</code></td><td>10</td></tr><tr><td><code>(*q).y</code></td><td>dereference then dot</td><td><code>int</code></td><td>3</td></tr></tbody></table></div><div class="call note"><b class="lab">Why the arrow exists</b><p>Before C had <code>-&gt;</code>, every access was <code>(*p).member</code>. The arrow is shorter and reads as “the member of the pointed-to struct”. Both forms compile to the same address arithmetic.</p></div><div class="call pit"><b class="lab">An uninitialised pointer to a struct</b><p><code>struct Point *q;</code> followed by <code>q-&gt;x = 1</code> writes to a random address. Point it at an existing object (<code>q = &amp;p</code>) or allocate one (S6), and check for <code>NULL</code> before use.</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>What is the type of <code>q</code> in the example?<details class="qa"><summary>Answer</summary><div><p><code>struct Point *</code> — a pointer to a <code>struct Point</code>.</p></div></details></li><li>Rewrite <code>q-&gt;y = 7</code> using a dereference and a dot.<details class="qa"><summary>Answer</summary><div><p><code>(*q).y = 7;</code>. The parentheses are required because the dot binds more tightly than <code>*</code>.</p></div></details></li><li>Why does <code>q-&gt;x = 10</code> change <code>p.x</code>?<details class="qa"><summary>Answer</summary><div><p><code>q</code> holds the address of <code>p</code>, so the write goes to the same memory. There is no copy involved.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u5s6" data-sid="u5s6" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S6</b> 50 min</p>
+<h2>Dynamic memory: malloc and free</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Request storage at run time, check it, use it within bounds, and release it exactly once.</span></p>
+<p>So far every array size was known at compile time. <code>malloc</code> requests a block on the <b>heap</b> while the program runs, and returns a pointer to it. You own that block until you call <code>free</code>; the compiler will not clean it up.</p><figure class="code"><div class="cap"><b>malloc1.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+<span class="tok-pp">#include &lt;stdlib.h&gt;</span>
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">int</span> n;
+    <span class="tok-fn">printf</span>(<span class="tok-str">"n: "</span>);
+    <span class="tok-kw">if</span> (<span class="tok-fn">scanf</span>(<span class="tok-str">"%d"</span>, &amp;n) != <span class="tok-num">1</span> || n &lt;= <span class="tok-num">0</span>) <span class="tok-kw">return</span> <span class="tok-num">1</span>;
+
+    <span class="tok-ty">int</span> *a = <span class="tok-fn">malloc</span>((<span class="tok-ty">size_t</span>)n * <span class="tok-kw">sizeof</span> *a);
+    <span class="tok-kw">if</span> (a == NULL) {
+        <span class="tok-fn">printf</span>(<span class="tok-str">"allocation failed\n"</span>);
+        <span class="tok-kw">return</span> <span class="tok-num">1</span>;
+    }
+
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> i = <span class="tok-num">0</span>; i &lt; n; i++) a[i] = i * i;
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> i = <span class="tok-num">0</span>; i &lt; n; i++) <span class="tok-fn">printf</span>(<span class="tok-str">"%d "</span>, a[i]);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"\n"</span>);
+
+    <span class="tok-fn">free</span>(a);
+    a = NULL;
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>n: 5
+0 1 4 9 16</pre></div><p><code>sizeof *a</code> is the size of one element — the type <code>a</code> points to. Writing <code>n * sizeof(int)</code> is equivalent here, but <code>sizeof *a</code> survives a change of element type. The cast before <code>malloc</code> is unnecessary in C and can hide a missing <code>stdlib.h</code>.</p><div class="tw"><table class=""><caption>The heap functions</caption><thead><tr><th>Call</th><th>Does</th><th>Initialises?</th><th>Fails by</th></tr></thead><tbody><tr><td><code>malloc(n)</code></td><td>allocates <code>n</code> bytes</td><td>no — indeterminate</td><td>returning <code>NULL</code></td></tr><tr><td><code>calloc(n, size)</code></td><td>allocates <code>n × size</code> bytes</td><td>yes — all zero</td><td>returning <code>NULL</code></td></tr><tr><td><code>realloc(p, n)</code></td><td>resizes an existing block</td><td>new bytes uninitialised</td><td>returning <code>NULL</code>, original still valid</td></tr><tr><td><code>free(p)</code></td><td>releases the block</td><td>—</td><td>undefined if <code>p</code> was not from the heap</td></tr></tbody></table></div><figure class="fig"><div class="fig-scroll"><svg viewBox="0 0 760 280" role="img" aria-label="A pointer on the stack pointing to a student record on the heap">
+<style>
+.f{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+.a{fill:var(--acc);fill-opacity:.09;stroke:var(--acc);stroke-width:2}
+.t{fill:var(--ink);font-family:var(--mono);font-size:13px}
+.b{fill:var(--ink);font-family:var(--display);font-size:15px;font-weight:600}
+.m{fill:var(--mut);font-family:var(--mono);font-size:11px}
+.v{fill:var(--ink);font-family:var(--mono);font-size:20px;font-weight:500}
+.ac{stroke:var(--acc);stroke-width:1.8;fill:none}
+.ln{stroke:var(--line);stroke-width:1.5;fill:none}
+.dash{stroke:var(--acc);stroke-width:1.4;stroke-dasharray:5 5;fill:none}
+</style>
+<title>Struct pointer to heap memory</title>
+<text class="m" x="40" y="30">stack</text>
+<rect class="f" x="40" y="44" width="210" height="126" rx="8"/>
+<text class="t" x="58" y="72">Student *s</text>
+<text class="m" x="58" y="96">8 bytes — just an address</text>
+<text class="m" x="58" y="118">destroyed when main returns</text>
+<path class="ac" d="M250 106 L330 106"/>
+<path class="ac" d="M322 100 L334 106 L322 112"/>
+<text class="m" x="266" y="94">malloc</text>
+<text class="m" x="430" y="30">heap</text>
+<rect class="a" x="330" y="44" width="340" height="146" rx="8"/>
+<text class="t" x="350" y="72">one struct Student</text>
+<text class="t" x="350" y="104">roll   101</text>
+<text class="t" x="350" y="130">name   "Ada"</text>
+<text class="t" x="350" y="156">cgpa   8.70</text>
+<text class="m" x="350" y="178">lives until free(s)</text>
+<text class="t" x="40" y="216">Student *s = malloc(sizeof *s);</text>
+<text class="m" x="40" y="240">the struct is not in the frame; the pointer is</text>
+<text class="m" x="430" y="216">free(s);</text>
+<text class="m" x="430" y="240">releases the block, not the pointer</text>
+</svg></div><p class="fig-hint">Scroll the diagram sideways →</p><figcaption><b>Figure 4.</b> The pointer lives in the stack frame; the record it points to lives in a heap block that survives until <code>free</code>.</figcaption></figure><div class="call key"><b class="lab">The four-step heap contract</b><p>(1) Request and check for <code>NULL</code>. (2) Use only within the requested size. (3) <code>free</code> exactly once when done. (4) Do not use the pointer afterwards. Every heap bug is a violation of one of these four.</p></div><div class="call pit"><b class="lab">Memory leaks and double frees</b><p>Forgetting <code>free</code> leaks the block until the process ends; in a long-running program the leak accumulates. Freeing the same pointer twice corrupts the allocator. Setting <code>a = NULL</code> after <code>free</code> makes a second <code>free(a)</code> harmless, because <code>free(NULL)</code> is defined as doing nothing.</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>Why check <code>malloc</code> for <code>NULL</code>?<details class="qa"><summary>Answer</summary><div><p>Allocation can fail when memory is exhausted. Dereferencing <code>NULL</code> is undefined behaviour and usually a crash, so the failure must be handled before the pointer is used.</p></div></details></li><li>What is the difference between <code>malloc</code> and <code>calloc</code>?<details class="qa"><summary>Answer</summary><div><p><code>calloc</code> takes a count and an element size, multiplies them, and zeroes the block. <code>malloc</code> takes a byte count and leaves the contents indeterminate.</p></div></details></li><li>What happens if you <code>free</code> a pointer, then read through it?<details class="qa"><summary>Answer</summary><div><p>Use-after-free: the block may have been reused by another allocation. The read is undefined behaviour and may return garbage or crash. Do not use a pointer after freeing it.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u5s7" data-sid="u5s7" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S7</b> 50 min</p>
+<h2>calloc, realloc and heap discipline</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Grow an allocation safely, preserve the old block on failure, and know what is zeroed.</span></p>
+<p><code>calloc</code> is <code>malloc</code> plus zeroing; <code>realloc</code> resizes a block, preserving its contents. Together they support arrays whose size is discovered as the program runs.</p><figure class="code"><div class="cap"><b>calloc1.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+<span class="tok-pp">#include &lt;stdlib.h&gt;</span>
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">int</span> n = <span class="tok-num">4</span>;
+    <span class="tok-ty">int</span> *a = <span class="tok-fn">calloc</span>((<span class="tok-ty">size_t</span>)n, <span class="tok-kw">sizeof</span> *a);
+    <span class="tok-kw">if</span> (a == NULL) <span class="tok-kw">return</span> <span class="tok-num">1</span>;
+
+    <span class="tok-fn">printf</span>(<span class="tok-str">"calloc zeros:"</span>);
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> i = <span class="tok-num">0</span>; i &lt; n; i++) <span class="tok-fn">printf</span>(<span class="tok-str">" %d"</span>, a[i]);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"\n"</span>);
+
+    <span class="tok-ty">int</span> *tmp = <span class="tok-fn">realloc</span>(a, <span class="tok-num">8</span> * <span class="tok-kw">sizeof</span> *a);
+    <span class="tok-kw">if</span> (tmp == NULL) { <span class="tok-fn">free</span>(a); <span class="tok-kw">return</span> <span class="tok-num">1</span>; }
+    a = tmp;
+
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> i = <span class="tok-num">4</span>; i &lt; <span class="tok-num">8</span>; i++) a[i] = i;
+    <span class="tok-fn">printf</span>(<span class="tok-str">"after realloc:"</span>);
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> i = <span class="tok-num">0</span>; i &lt; <span class="tok-num">8</span>; i++) <span class="tok-fn">printf</span>(<span class="tok-str">" %d"</span>, a[i]);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"\n"</span>);
+
+    <span class="tok-fn">free</span>(a);
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>calloc zeros: 0 0 0 0
+after realloc: 0 0 0 0 4 5 6 7</pre></div><p>The temporary <code>tmp</code> is not optional style. If <code>realloc</code> fails it returns <code>NULL</code> and leaves the original block untouched. Assigning directly to <code>a</code> would lose the only pointer to the still-valid memory — a leak created by the very code meant to handle failure.</p><div class="trace"><table><caption>Growing from 4 to 8 ints</caption><thead><tr><th>Stage</th><th>Capacity</th><th>Contents</th><th>Valid indices</th></tr></thead><tbody><tr><td><code>calloc(4)</code></td><td>4</td><td>0 0 0 0</td><td>0–3</td></tr><tr><td><code>realloc(…, 8)</code></td><td>8</td><td>0 0 0 0 ? ? ? ?</td><td>0–7; new part uninitialised</td></tr><tr><td>fill 4–7</td><td>8</td><td>0 0 0 0 4 5 6 7</td><td>0–7</td></tr></tbody></table></div><div class="call note"><b class="lab"><code>realloc</code> may move the block</b><p>If the allocator cannot extend in place, it copies the data to a new address and frees the old block. That is why every other pointer into the old block becomes invalid after a successful <code>realloc</code>. Store offsets, not raw interior pointers, if the block can move.</p></div><div class="call pit"><b class="lab">Zeroing is not the same as initialising to a useful value</b><p><code>calloc</code> gives zeros, which is right for counters and arrays of numbers, but a zeroed struct may still be semantically invalid — a roll number of 0, an empty name. Zero is a starting point, not a record.</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>Why does <code>realloc</code> need a temporary pointer?<details class="qa"><summary>Answer</summary><div><p>On failure it returns <code>NULL</code> but leaves the original allocation valid. Overwriting the only pointer with <code>NULL</code> leaks the original block.</p></div></details></li><li>Does <code>calloc(5, sizeof(int))</code> allocate 5 ints or 5 bytes?<details class="qa"><summary>Answer</summary><div><p>Five elements of <code>sizeof(int)</code> bytes each — 20 bytes on a typical platform. The two arguments are multiplied.</p></div></details></li><li>What is the value of newly added bytes after <code>realloc</code>?<details class="qa"><summary>Answer</summary><div><p>Indeterminate. Only the original bytes are preserved; the extension is not zeroed. Initialise it before reading.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u5s8" data-sid="u5s8" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S8</b> 50 min</p>
+<h2>A growable array</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Combine a struct with <code>realloc</code> to build a container that grows on demand.</span></p>
+<p>A growable array is the smallest useful data structure: a pointer, a length, and a capacity. When the length reaches the capacity, double the capacity with <code>realloc</code>. This is how <code>vector</code> works under the hood.</p><figure class="code"><div class="cap"><b>veclist.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+<span class="tok-pp">#include &lt;stdlib.h&gt;</span>
+
+<span class="tok-kw">typedef</span> <span class="tok-kw">struct</span> {
+    <span class="tok-ty">int</span> *data;
+    <span class="tok-ty">int</span> len;
+    <span class="tok-ty">int</span> cap;
+} Vec;
+
+<span class="tok-ty">int</span> push(Vec *v, <span class="tok-ty">int</span> x) {
+    <span class="tok-kw">if</span> (v-&gt;len == v-&gt;cap) {
+        <span class="tok-ty">int</span> nc = v-&gt;cap ? v-&gt;cap * <span class="tok-num">2</span> : <span class="tok-num">2</span>;
+        <span class="tok-ty">int</span> *p = <span class="tok-fn">realloc</span>(v-&gt;data, (<span class="tok-ty">size_t</span>)nc * <span class="tok-kw">sizeof</span> *p);
+        <span class="tok-kw">if</span> (p == NULL) <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+        v-&gt;data = p;
+        v-&gt;cap = nc;
+    }
+    v-&gt;data[v-&gt;len++] = x;
+    <span class="tok-kw">return</span> <span class="tok-num">1</span>;
+}
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    Vec v = {<span class="tok-num">0</span>, <span class="tok-num">0</span>, <span class="tok-num">0</span>};
+
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> i = <span class="tok-num">1</span>; i &lt;= <span class="tok-num">5</span>; i++) {
+        <span class="tok-kw">if</span> (!push(&amp;v, i * i)) { <span class="tok-fn">free</span>(v.data); <span class="tok-kw">return</span> <span class="tok-num">1</span>; }
+    }
+
+    <span class="tok-fn">printf</span>(<span class="tok-str">"len = %d, cap = %d\n"</span>, v.len, v.cap);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"items:"</span>);
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> i = <span class="tok-num">0</span>; i &lt; v.len; i++) <span class="tok-fn">printf</span>(<span class="tok-str">" %d"</span>, v.data[i]);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"\n"</span>);
+
+    <span class="tok-fn">free</span>(v.data);
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>len = 5, cap = 8
+items: 1 4 9 16 25</pre></div><p>Five pushes trigger three growths: capacity 0 → 2 → 4 → 8. The final capacity is 8 even though the length is 5; the spare room is what makes the next pushes cheap. Doubling gives <b>amortised</b> O(1) per push — each element is copied only a constant number of times across all growths.</p><div class="trace"><table><caption>Capacity after each push</caption><thead><tr><th>Push</th><th>Before</th><th>Growth?</th><th>Capacity after</th></tr></thead><tbody><tr><td>1</td><td>len 0, cap 0</td><td>yes, 0 → 2</td><td>2</td></tr><tr><td>2</td><td>len 1, cap 2</td><td>no</td><td>2</td></tr><tr><td>3</td><td>len 2, cap 2</td><td>yes, 2 → 4</td><td>4</td></tr><tr><td>4</td><td>len 3, cap 4</td><td>no</td><td>4</td></tr><tr><td>5</td><td>len 4, cap 4</td><td>yes, 4 → 8</td><td>8</td></tr></tbody></table></div><div class="call key"><b class="lab">Why double, not add one</b><p>Growing by one on every push would copy the whole array each time, making <code>n</code> pushes cost O(n²). Doubling makes the total copying O(n), so the average cost per push is constant. This is the first data structure whose performance depends on a growth policy, and it is worth being able to explain.</p></div><div class="call pit"><b class="lab">Passing the vector by value</b><p><code>push(Vec v, int x)</code> would modify a copy; the caller's <code>len</code> and <code>data</code> would never change. The function must take <code>Vec *v</code> and use <code>v-&gt;</code>. The same rule as S4, one level up.</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>After 17 pushes starting from capacity 0, what is the capacity?<details class="qa"><summary>Answer</summary><div><p>32. Capacities go 2, 4, 8, 16, 32; 17 elements need the 32-slot block.</p></div></details></li><li>Why does <code>push</code> return an <code>int</code>?<details class="qa"><summary>Answer</summary><div><p>To report allocation failure. The caller must be able to stop and free what it already owns; silently dropping the value would hide the failure.</p></div></details></li><li>What must happen to <code>v.data</code> at the end of <code>main</code>?<details class="qa"><summary>Answer</summary><div><p>It must be freed once. The vector owns the block; the struct itself is automatic and disappears, but the heap block does not.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u5s9" data-sid="u5s9" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S9</b> 50 min</p>
+<h2>Files: writing and reading records</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Open, check, write or read, and close on every path.</span></p>
+<p>A file is a stream of bytes outside the program's memory. <code>fopen</code> returns a <code>FILE *</code> handle; <code>fprintf</code> and <code>fscanf</code> work like their console counterparts; <code>fclose</code> flushes buffers and releases the handle. Every open must have a matching close on every path, including error paths.</p><figure class="code"><div class="cap"><b>files1.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">FILE</span> *f = <span class="tok-fn">fopen</span>(<span class="tok-str">"demo.txt"</span>, <span class="tok-str">"w"</span>);
+    <span class="tok-kw">if</span> (f == NULL) { perror(<span class="tok-str">"fopen"</span>); <span class="tok-kw">return</span> <span class="tok-num">1</span>; }
+
+    <span class="tok-fn">fprintf</span>(f, <span class="tok-str">"Ada 91\nGrace 95\nLinus 84\n"</span>);
+    <span class="tok-fn">fclose</span>(f);
+
+    f = <span class="tok-fn">fopen</span>(<span class="tok-str">"demo.txt"</span>, <span class="tok-str">"r"</span>);
+    <span class="tok-kw">if</span> (f == NULL) { perror(<span class="tok-str">"fopen"</span>); <span class="tok-kw">return</span> <span class="tok-num">1</span>; }
+
+    <span class="tok-ty">char</span> name[<span class="tok-num">20</span>];
+    <span class="tok-ty">int</span> mark;
+    <span class="tok-kw">while</span> (<span class="tok-fn">fscanf</span>(f, <span class="tok-str">"%19s %d"</span>, name, &amp;mark) == <span class="tok-num">2</span>) {
+        <span class="tok-fn">printf</span>(<span class="tok-str">"%-8s %d\n"</span>, name, mark);
+    }
+    <span class="tok-fn">fclose</span>(f);
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>Ada      91
+Grace    95
+Linus    84</pre></div><p><code>fscanf</code> returns the number of items converted, exactly like <code>scanf</code>. The loop stops when it returns anything other than 2 — at end of file or on malformed data. That is the correct way to read a file; testing <code>feof</code> before a read is the classic mistake that duplicates the last line.</p><div class="tw"><table class=""><caption>File modes</caption><thead><tr><th>Mode</th><th>Read</th><th>Write</th><th>If the file exists</th><th>If it does not</th></tr></thead><tbody><tr><td><code>"r"</code></td><td>yes</td><td>no</td><td>opens at start</td><td>fails, returns NULL</td></tr><tr><td><code>"w"</code></td><td>no</td><td>yes</td><td>truncates to empty</td><td>creates it</td></tr><tr><td><code>"a"</code></td><td>no</td><td>yes</td><td>appends at end</td><td>creates it</td></tr><tr><td><code>"r+"</code></td><td>yes</td><td>yes</td><td>opens without truncating</td><td>fails</td></tr><tr><td><code>"w+"</code></td><td>yes</td><td>yes</td><td>truncates</td><td>creates it</td></tr><tr><td><code>"a+"</code></td><td>yes</td><td>yes</td><td>reads anywhere, writes at end</td><td>creates it</td></tr></tbody></table></div><div class="call key"><b class="lab">Always check <code>fopen</code></b><p>A missing file is normal, not exceptional: the user may have moved it or lacked permission. <code>perror("fopen")</code> prints the system reason. Continuing with a <code>NULL</code> handle is undefined behaviour and usually a crash.</p></div><div class="call pit"><b class="lab"><code>"w"</code> destroys the file</b><p>Opening an existing file in write mode truncates it immediately, before a single byte is written. There is no undo. If you mean “add to the end”, use <code>"a"</code>. If you mean “update in place”, use <code>"r+"</code> and handle the missing-file case.</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>What does <code>fopen</code> return on failure?<details class="qa"><summary>Answer</summary><div><p><code>NULL</code>, with an error code available through <code>perror</code> or <code>errno</code>.</p></div></details></li><li>Why is <code>while (!feof(f))</code> the wrong loop condition?<details class="qa"><summary>Answer</summary><div><p><code>feof</code> becomes true only after a read has already failed at end of file. The loop body runs once more with stale data, duplicating the last record. Loop on the read's return value instead.</p></div></details></li><li>What happens if you open an existing file with <code>"w"</code>?<details class="qa"><summary>Answer</summary><div><p>It is truncated to zero length immediately. All previous contents are lost, even if the program writes nothing.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u5s10" data-sid="u5s10" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S10</b> 50 min</p>
+<h2>Reading a file line by line</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Drive a loop with <code>fgets</code>, keep the newline, and tell EOF from error.</span></p>
+<p>Text files are usually read line by line. <code>fgets</code> returns <code>NULL</code> at end of file or on error, so it can drive the loop directly. This is safer than <code>fscanf("%s")</code> because it respects the buffer size and preserves spaces.</p><figure class="code"><div class="cap"><b>files2.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">FILE</span> *f = <span class="tok-fn">fopen</span>(<span class="tok-str">"lines.txt"</span>, <span class="tok-str">"w"</span>);
+    <span class="tok-kw">if</span> (f == NULL) <span class="tok-kw">return</span> <span class="tok-num">1</span>;
+    <span class="tok-fn">fprintf</span>(f, <span class="tok-str">"first line\nsecond line\nthird line\n"</span>);
+    <span class="tok-fn">fclose</span>(f);
+
+    f = <span class="tok-fn">fopen</span>(<span class="tok-str">"lines.txt"</span>, <span class="tok-str">"r"</span>);
+    <span class="tok-kw">if</span> (f == NULL) <span class="tok-kw">return</span> <span class="tok-num">1</span>;
+
+    <span class="tok-ty">char</span> buf[<span class="tok-num">100</span>];
+    <span class="tok-ty">int</span> n = <span class="tok-num">0</span>;
+    <span class="tok-kw">while</span> (<span class="tok-fn">fgets</span>(buf, <span class="tok-kw">sizeof</span> buf, f) != NULL) {
+        n++;
+        <span class="tok-fn">printf</span>(<span class="tok-str">"%d: %s"</span>, n, buf);
+    }
+    <span class="tok-fn">fclose</span>(f);
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>1: first line
+2: second line
+3: third line</pre></div><p>The newline stays in the buffer, so <code>printf("%d: %s", n, buf)</code> produces one numbered line without adding another newline. If you need to compare or trim the line, strip the newline first — the <code>strcspn</code> idiom from Unit 3.</p><div class="tw"><table class=""><caption>Reading a file: which function?</caption><thead><tr><th>Data shape</th><th>Function</th><th>Why</th></tr></thead><tbody><tr><td>whitespace-separated fields</td><td><code>fscanf(f, "%d %s", …)</code></td><td>converts and skips spaces</td></tr><tr><td>whole lines, spaces preserved</td><td><code>fgets(buf, n, f)</code></td><td>bounded, keeps the newline</td></tr><tr><td>one character at a time</td><td><code>fgetc(f)</code></td><td>useful for parsers and byte counts</td></tr><tr><td>binary records</td><td><code>fread</code></td><td>no text conversion; exact bytes</td></tr></tbody></table></div><div class="call note"><b class="lab">End-of-file and errors are different</b><p><code>feof(f)</code> tells you a read hit end of file; <code>ferror(f)</code> tells you a read failed for another reason. Both look like <code>NULL</code> from <code>fgets</code>. In a serious program, distinguish them after the loop. In coursework, at minimum do not loop on <code>feof</code>.</p></div><div class="call pit"><b class="lab">A line longer than the buffer</b><p><code>fgets</code> reads at most <code>n - 1</code> characters. If the line is longer, the remainder stays in the file and the next call returns the continuation as if it were a new line. For a 100-byte buffer and ordinary text this is unlikely; for arbitrary input, handle it.</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>How do you know <code>fgets</code> reached end of file?<details class="qa"><summary>Answer</summary><div><p>It returns <code>NULL</code>. Check <code>feof(f)</code> afterwards to distinguish end of file from an error.</p></div></details></li><li>Why does the output above not add a newline in the <code>printf</code>?<details class="qa"><summary>Answer</summary><div><p><code>fgets</code> already stored the line's newline in <code>buf</code>; adding another would double-space the output.</p></div></details></li><li>What if the file does not end with a newline?<details class="qa"><summary>Answer</summary><div><p>The last line is still returned; it simply has no <code>'\n'</code> at the end, so the next output would continue on the same line. A final <code>printf("\n")</code> after the loop handles that.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u5s11" data-sid="u5s11" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S11</b> 50 min</p>
+<h2>Worked example: saving student records</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Persist an array of structs and load it back without coupling storage to presentation.</span></p>
+<p>This is the unit in one program: a record type, an array of records, functions that take the array and its count, and a text file that persists between runs. It is also the shape of the practical file-handling question.</p><figure class="code"><div class="cap"><b>records.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-kw">typedef</span> <span class="tok-kw">struct</span> {
+    <span class="tok-ty">int</span> roll;
+    <span class="tok-ty">char</span> name[<span class="tok-num">20</span>];
+    <span class="tok-ty">double</span> cgpa;
+} Student;
+
+<span class="tok-ty">int</span> save(<span class="tok-kw">const</span> <span class="tok-ty">char</span> *path, <span class="tok-kw">const</span> Student a[], <span class="tok-ty">int</span> n) {
+    <span class="tok-ty">FILE</span> *f = <span class="tok-fn">fopen</span>(path, <span class="tok-str">"w"</span>);
+    <span class="tok-kw">if</span> (f == NULL) <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> i = <span class="tok-num">0</span>; i &lt; n; i++)
+        <span class="tok-fn">fprintf</span>(f, <span class="tok-str">"%d %s %.2f\n"</span>, a[i].roll, a[i].name, a[i].cgpa);
+    <span class="tok-fn">fclose</span>(f);
+    <span class="tok-kw">return</span> <span class="tok-num">1</span>;
+}
+
+<span class="tok-ty">int</span> load(<span class="tok-kw">const</span> <span class="tok-ty">char</span> *path, Student a[], <span class="tok-ty">int</span> max) {
+    <span class="tok-ty">FILE</span> *f = <span class="tok-fn">fopen</span>(path, <span class="tok-str">"r"</span>);
+    <span class="tok-kw">if</span> (f == NULL) <span class="tok-kw">return</span> -<span class="tok-num">1</span>;
+    <span class="tok-ty">int</span> n = <span class="tok-num">0</span>;
+    <span class="tok-kw">while</span> (n &lt; max &amp;&amp;
+           <span class="tok-fn">fscanf</span>(f, <span class="tok-str">"%d %19s %lf"</span>, &amp;a[n].roll, a[n].name, &amp;a[n].cgpa) == <span class="tok-num">3</span>) {
+        n++;
+    }
+    <span class="tok-fn">fclose</span>(f);
+    <span class="tok-kw">return</span> n;
+}
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    Student original[<span class="tok-num">3</span>] = {
+        {<span class="tok-num">101</span>, <span class="tok-str">"Ada"</span>,   <span class="tok-num">8.70</span>},
+        {<span class="tok-num">102</span>, <span class="tok-str">"Grace"</span>, <span class="tok-num">9.10</span>},
+        {<span class="tok-num">103</span>, <span class="tok-str">"Linus"</span>, <span class="tok-num">7.40</span>}
+    };
+    <span class="tok-kw">if</span> (!save(<span class="tok-str">"students.txt"</span>, original, <span class="tok-num">3</span>)) <span class="tok-kw">return</span> <span class="tok-num">1</span>;
+
+    Student loaded[<span class="tok-num">3</span>];
+    <span class="tok-ty">int</span> n = load(<span class="tok-str">"students.txt"</span>, loaded, <span class="tok-num">3</span>);
+    <span class="tok-kw">if</span> (n &lt; <span class="tok-num">0</span>) <span class="tok-kw">return</span> <span class="tok-num">1</span>;
+
+    <span class="tok-fn">printf</span>(<span class="tok-str">"loaded %d records\n"</span>, n);
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> i = <span class="tok-num">0</span>; i &lt; n; i++)
+        <span class="tok-fn">printf</span>(<span class="tok-str">"%3d  %-8s %.2f\n"</span>, loaded[i].roll, loaded[i].name, loaded[i].cgpa);
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>loaded 3 records
+101  Ada      8.70
+102  Grace    9.10
+103  Linus    7.40</pre></div><p>The file format is one record per line, fields separated by whitespace. That is easy for <code>fscanf</code>, readable in a text editor, and good enough for coursework. It breaks if a name contains a space — which is why real formats use a delimiter that cannot appear in the data, or quote the field.</p><div class="trace"><table><caption>The file on disk after <code>save</code></caption><thead><tr><th>Line</th><th>Contents</th><th>Fields read by <code>load</code></th></tr></thead><tbody><tr><td>1</td><td><code>101 Ada 8.70</code></td><td>roll 101, name Ada, cgpa 8.70</td></tr><tr><td>2</td><td><code>102 Grace 9.10</code></td><td>roll 102, name Grace, cgpa 9.10</td></tr><tr><td>3</td><td><code>103 Linus 7.40</code></td><td>roll 103, name Linus, cgpa 7.40</td></tr></tbody></table></div><div class="call key"><b class="lab">Separate storage from presentation</b><p><code>save</code> knows the file format; <code>load</code> knows how to parse it; <code>main</code> knows nothing about either. Changing from text to binary touches two functions, not the whole program. That is the design marks in a file-handling question.</p></div><div class="call pit"><b class="lab">Trusting the file</b><p>The loader trusts that every line has three well-formed fields. A truncated last line stops the loop and returns the count read so far — acceptable. A name longer than 19 characters is truncated by <code>%19s</code> — safe, but silently lossy. Validate counts and lengths when the file is not under your control.</p></div><div class="practice"><div class="ph"><h4>Extend it</h4><span>3 tasks</span></div><ol><li>Add a <code>double marks[3]</code> member and save it as three more numbers.<details class="qa"><summary>Answer</summary><div><p>Write them in a fixed order and read them back in the same order: <code>fprintf(f, "… %f %f %f\n", …)</code>. Any change to the format must be made in both functions simultaneously.</p></div></details></li><li>What changes if a name may contain a space?<details class="qa"><summary>Answer</summary><div><p><code>fscanf("%s")</code> stops at the space. Either read the whole line with <code>fgets</code> and parse it, or use a delimiter such as <code>|</code> and a scanset. The file format is a contract; choose one that can represent the data.</p></div></details></li><li>Why does <code>load</code> take a maximum count?<details class="qa"><summary>Answer</summary><div><p>The destination array has a fixed capacity. Without a limit, a longer file would write past the end. The caller owns the buffer and states its size — the same contract as <code>fgets</code>.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u5s12" data-sid="u5s12" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S12</b> 50 min</p>
+<h2>Unit 5 review and CLA-3 drill</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Consolidate structures, dynamic memory and files, and practise combined questions.</span></p>
+<p>Unit 5 ends the course with the three ideas that make C programs useful beyond a single run: records, memory sized at run time, and data that survives the process.</p><div class="tw"><table class=""><caption>The unit in nine lines</caption><thead><tr><th>Idea</th><th>The one thing to remember</th></tr></thead><tbody><tr><td><code>struct</code></td><td>one name, several fields of different types</td></tr><tr><td>Member access</td><td>dot for objects, arrow for pointers</td></tr><tr><td>Array of structs</td><td>index selects the record, dot selects the field</td></tr><tr><td>Passing structs</td><td>value copies, pointer modifies; <code>const</code> for read-only</td></tr><tr><td><code>malloc</code></td><td>bytes requested, contents indeterminate, check <code>NULL</code></td></tr><tr><td><code>calloc</code></td><td>count × size, zeroed</td></tr><tr><td><code>realloc</code></td><td>may move; use a temporary, new bytes uninitialised</td></tr><tr><td><code>free</code></td><td>once, then stop using the pointer</td></tr><tr><td>Files</td><td><code>fopen</code> → check → read/write → <code>fclose</code></td></tr></tbody></table></div><h4 class="st">CLA-2 / CLA-3 style questions</h4><div class="practice"><div class="ph"><h4>Rapid round</h4><span>7 questions · answers folded</span></div><ol><li><b>Predict.</b> What does <code>sizeof(struct { char c; int n; })</code> usually equal, and why not 5?<details class="qa"><summary>Answer</summary><div><p>8 on a typical platform: three bytes of padding after <code>c</code> so <code>n</code> starts on a 4-byte boundary. The compiler chooses the layout.</p></div></details></li><li><b>Fix.</b> <code>printf("%d", s.name);</code> for a <code>char name[20]</code>.<details class="qa"><summary>Answer</summary><div><p><code>printf("%s", s.name);</code>. An array already decays to a pointer; <code>%d</code> expects an <code>int</code>.</p></div></details></li><li><b>Explain.</b> Why does <code>s-&gt;x</code> equal <code>(*s).x</code>?<details class="qa"><summary>Answer</summary><div><p><code>-&gt;</code> is defined as dereference-then-member. The parentheses in the second form are needed because the dot binds more tightly than <code>*</code>.</p></div></details></li><li><b>Write.</b> Allocate an array of 20 <code>double</code> values.<details class="qa"><summary>Answer</summary><div><p><code>double *a = malloc(20 * sizeof *a);</code>, then check <code>a != NULL</code>. Free it when done.</p></div></details></li><li><b>Find the bug.</b> <code>int *p = malloc(10); p[10] = 1;</code><details class="qa"><summary>Answer</summary><div><p><code>malloc(10)</code> gives 10 <b>bytes</b>, not 10 ints, and index 10 is out of bounds either way. Write <code>malloc(10 * sizeof *p)</code> and use indices 0–9.</p></div></details></li><li><b>Explain.</b> Why is <code>while (!feof(f))</code> wrong?<details class="qa"><summary>Answer</summary><div><p><code>feof</code> is set after a read fails, so the loop runs one extra time with stale data. Loop on the return value of the read.</p></div></details></li><li><b>Write.</b> Open <code>data.txt</code> for appending and check the result.<details class="qa"><summary>Answer</summary><div><p><code>FILE *f = fopen("data.txt", "a"); if (!f) { perror("data.txt"); return 1; }</code>. Close it when done.</p></div></details></li></ol></div><div class="call key"><b class="lab">Fifteen-mark question: “Define a structure for a book, read <em>n</em> books, and save them to a file.”</b><p><b>Plan.</b> (1) Define <code>typedef struct { char title[40]; char author[30]; double price; } Book;</code>. (2) Read <code>n</code> and validate it. (3) Allocate <code>malloc(n * sizeof *books)</code> or use a fixed maximum. (4) Loop reading each record. (5) Open the file, check, <code>fprintf</code> one line per book, close. (6) Free the array. <b>Marks come from</b> the struct definition, bounds on strings, the <code>fopen</code> check, and freeing before exit.</p></div><p>That is the course. The exam will mix units: a struct containing an array and a file, a recursive function over a matrix, a pointer passed to a function that sorts. The individual ideas are now all in place; practice combining them.</p>
+</article>
+<nav class="pager" aria-label="Unit navigation"><a href="unit4.html"><span>Previous unit</span><b>Nested loops, matrices &amp; trade-offs</b></a><a class="r" href="index.html"><span>Back to</span><b>Course map</b></a></nav>
+</main></div>
+<div class="status" aria-hidden="true"><span><b>Unit 5</b> · <span class="sn">S1</span> · Structs</span><span class="pc">0%</span></div>
+<footer class="wrap foot">
+  <div><span class="big">C.</span><br>Programming for Problem Solving · 26CSE1002J</div>
+  <div>Five units · sixty sessions<br>Compiled for the 2026 syllabus</div>
+  <div><a href="index.html">Course home</a><br><a href="#top">Back to top ↑</a></div>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>

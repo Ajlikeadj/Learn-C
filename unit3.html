@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en" data-unit="3">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arrays, Strings &amp; Iteration — C · 26CSE1002J</title>
+<meta name="description" content="Unit 3 of the C course: arrays, strings, iteration with while and do-while, and linear search.">
+<script>try{var t=localStorage.getItem("c-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Inter+Tight:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body id="top">
+<div id="bar" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<a class="brand" href="index.html" aria-label="C course home"><span class="mk">C</span><span class="bt"><b>Problem Solving</b><span>26CSE1002J</span></span></a>
+<nav aria-label="Course units">
+<a href="unit1.html"><i>1</i> <span>Types</span></a>
+<a href="unit2.html"><i>2</i> <span>Functions</span></a>
+<a href="unit3.html" aria-current="page"><i>3</i> <span>Arrays</span></a>
+<a href="unit4.html"><i>4</i> <span>Loops</span></a>
+<a href="unit5.html"><i>5</i> <span>Structs</span></a>
+</nav>
+<button class="tbtn" data-theme-btn aria-pressed="false" aria-label="Switch between day and night theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic-moon" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><g class="ic-sun" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></g></svg><span class="tt">Night</span></button>
+</header>
+<section class="uhero wrap">
+<a class="crumb" href="index.html">← Course map</a>
+<p class="kick" style="margin-top:16px"><b>[03]</b> Chapter 3 of 05 / 12 sessions</p>
+<h1>Arrays, Strings &amp; Iteration</h1>
+<p class="lead">One name, many values. Store a collection contiguously, walk it with an index or a pointer, and treat text as what it really is: an array of characters ending in zero.</p>
+<div class="umeta"><div><b>Unit</b><span>III</span></div><div><b>Sessions</b><span>S1–S12</span></div><div><b>Assessment</b><span>CLA-2</span></div><div><b>Builds on</b><span>Units I–II</span></div></div>
+</section>
+<div class="frame">
+<nav class="rail" aria-label="Sessions in this unit"><p class="rl"><span>Sessions</span><span>12</span></p><ol><li><a href="#u3s1"><b>S1</b><span>Arrays</span></a></li><li><a href="#u3s2"><b>S2</b><span>Array loops</span></a></li><li><a href="#u3s3"><b>S3</b><span>Arrays & functions</span></a></li><li><a href="#u3s4"><b>S4</b><span>Strings</span></a></li><li><a href="#u3s5"><b>S5</b><span>strlen vs loop</span></a></li><li><a href="#u3s6"><b>S6</b><span>Reading text</span></a></li><li><a href="#u3s7"><b>S7</b><span>while / do-while</span></a></li><li><a href="#u3s8"><b>S8</b><span>Linear search</span></a></li><li><a href="#u3s9"><b>S9</b><span>Array algorithms</span></a></li><li><a href="#u3s10"><b>S10</b><span>Palindrome</span></a></li><li><a href="#u3s11"><b>S11</b><span>Worked text stats</span></a></li><li><a href="#u3s12"><b>S12</b><span>Review</span></a></li></ol><p class="rp"></p></nav>
+<main class="art" id="main">
+<p class="intro"><p>Arrays are where the course stops being about syntax and starts being about data. Every example is compiled and run; the traces show the exact indices and values. The two habits that matter most are passing the length and stopping at <code>i &lt; n</code>.</p></p>
+
+<article class="sess" id="u3s1" data-sid="u3s1" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S1</b> 50 min</p>
+<h2>Arrays: one name, many values</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Declare, initialise and index a contiguous collection without reading past its end.</span></p>
+<p>An array is one contiguous block of elements of the same type, reached through a single name and an index. The index is an offset, not a label: <code>a[0]</code> is the first element, <code>a[1]</code> sits immediately after it, and there is no gap between them.</p><figure class="code"><div class="cap"><b>array1.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">int</span> marks[<span class="tok-num">5</span>] = {<span class="tok-num">72</span>, <span class="tok-num">85</span>, <span class="tok-num">91</span>, <span class="tok-num">64</span>, <span class="tok-num">78</span>};
+
+    <span class="tok-fn">printf</span>(<span class="tok-str">"sizeof marks = %zu bytes\n"</span>, <span class="tok-kw">sizeof</span> marks);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"elements     = %zu\n"</span>, <span class="tok-kw">sizeof</span> marks / <span class="tok-kw">sizeof</span> marks[<span class="tok-num">0</span>]);
+
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> i = <span class="tok-num">0</span>; i &lt; <span class="tok-num">5</span>; i++) {
+        <span class="tok-fn">printf</span>(<span class="tok-str">"marks[%d] = %d\n"</span>, i, marks[i]);
+    }
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>sizeof marks = 20 bytes
+elements     = 5
+marks[0] = 72
+marks[1] = 85
+marks[2] = 91
+marks[3] = 64
+marks[4] = 78</pre></div><p>The declaration reserves five <code>int</code>s, usually 20 bytes. The initialiser fills them in order. Asking for the element count as <code>sizeof marks / sizeof marks[0]</code> is safer than repeating the number 5 in two places — if the array grows, the loop follows.</p><figure class="fig"><div class="fig-scroll"><svg viewBox="0 0 760 230" role="img" aria-label="Five integers stored contiguously with addresses 1000 to 1016">
+<style>
+.f{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+.a{fill:var(--acc);fill-opacity:.09;stroke:var(--acc);stroke-width:2}
+.t{fill:var(--ink);font-family:var(--mono);font-size:13px}
+.b{fill:var(--ink);font-family:var(--display);font-size:15px;font-weight:600}
+.m{fill:var(--mut);font-family:var(--mono);font-size:11px}
+.v{fill:var(--ink);font-family:var(--mono);font-size:20px;font-weight:500}
+.ac{stroke:var(--acc);stroke-width:1.8;fill:none}
+.ln{stroke:var(--line);stroke-width:1.5;fill:none}
+.dash{stroke:var(--acc);stroke-width:1.4;stroke-dasharray:5 5;fill:none}
+</style>
+<title>Array memory layout</title>
+<text class="t" x="40" y="28">int marks[5] = {72, 85, 91, 64, 78};</text>
+<text class="m" x="40" y="48">index</text>
+<g>
+<rect class="f" x="40" y="56" width="110" height="66" rx="6"/>
+<text class="m" x="48" y="74">[0]</text><text class="v" x="86" y="102">72</text>
+<rect class="f" x="160" y="56" width="110" height="66" rx="6"/>
+<text class="m" x="168" y="74">[1]</text><text class="v" x="206" y="102">85</text>
+<rect class="f" x="280" y="56" width="110" height="66" rx="6"/>
+<text class="m" x="288" y="74">[2]</text><text class="v" x="326" y="102">91</text>
+<rect class="f" x="400" y="56" width="110" height="66" rx="6"/>
+<text class="m" x="408" y="74">[3]</text><text class="v" x="446" y="102">64</text>
+<rect class="f" x="520" y="56" width="110" height="66" rx="6"/>
+<text class="m" x="528" y="74">[4]</text><text class="v" x="566" y="102">78</text>
+</g>
+<text class="m" x="40" y="142">address</text>
+<text class="m" x="48" y="162">1000</text>
+<text class="m" x="168" y="162">1004</text>
+<text class="m" x="288" y="162">1008</text>
+<text class="m" x="408" y="162">1012</text>
+<text class="m" x="528" y="162">1016</text>
+<path class="ln" d="M40 178 L630 178"/>
+<path class="ln" d="M40 172 L40 184"/>
+<path class="ln" d="M630 172 L630 184"/>
+<text class="m" x="278" y="198">20 bytes, contiguous</text>
+<text class="m" x="40" y="220">element i lives at base + i × sizeof(int)</text>
+</svg></div><p class="fig-hint">Scroll the diagram sideways →</p><figcaption><b>Figure 2.</b> Five <code>int</code>s in one contiguous block. The index is the distance from the start, which is why the first element is number 0.</figcaption></figure><div class="call note"><b class="lab">Why indexing starts at zero</b><p>The index is added to the base address. <code>a[0]</code> is <code>*(a + 0)</code> — the element at the start. Starting at 1 would waste the first slot or require a subtraction on every access. The convention is older than C and survives because the arithmetic is simple.</p></div><div class="call pit"><b class="lab">An array is not a pointer, even when it behaves like one</b><p><code>marks</code> names the whole block; in most expressions it decays to a pointer to its first element. But <code>sizeof marks</code> is the whole block, while <code>sizeof(marks + 0)</code> is the size of a pointer. The difference matters the moment you pass the array to a function (S3).</p></div><div class="tw"><table class=""><caption>Ways to initialise</caption><thead><tr><th>Declaration</th><th>Result</th></tr></thead><tbody><tr><td><code>int a[5];</code></td><td>five ints, <b>indeterminate</b> values — do not read them</td></tr><tr><td><code>int a[5] = {1, 2};</code></td><td><code>1, 2, 0, 0, 0</code> — the rest are zero</td></tr><tr><td><code>int a[] = {1, 2, 3};</code></td><td>size inferred as 3</td></tr><tr><td><code>int a[5] = {0};</code></td><td>all five zero — the idiom for clearing</td></tr><tr><td><code>int a[5] = {[4] = 9};</code></td><td>designated initialiser: only index 4 is 9 (C99)</td></tr></tbody></table></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>How many bytes does <code>double a[10]</code> usually occupy?<details class="qa"><summary>Answer</summary><div><p>80 on a platform where <code>double</code> is 8 bytes. Ask with <code>sizeof a</code> rather than assuming.</p></div></details></li><li>What is the last valid index of <code>int a[5]</code>?<details class="qa"><summary>Answer</summary><div><p>4. The valid indices are 0–4; <code>a[5]</code> is outside the array and reading it is undefined behaviour.</p></div></details></li><li>What does <code>int a[4] = {7};</code> contain?<details class="qa"><summary>Answer</summary><div><p><code>7, 0, 0, 0</code>. The first element gets 7 and the remaining elements are zero-initialised.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u3s2" data-sid="u3s2" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S2</b> 50 min</p>
+<h2>Walking an array with a loop</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Use the accumulator pattern for sum, maximum and average.</span></p>
+<p>Arrays and loops are a pair. The loop's counter is the index; the array's length is the bound. Once you can write the skeleton, sum, maximum, average and counting are variations on the same five lines.</p><figure class="code"><div class="cap"><b>sumavg.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">int</span> a[<span class="tok-num">6</span>] = {<span class="tok-num">12</span>, <span class="tok-num">7</span>, <span class="tok-num">19</span>, <span class="tok-num">7</span>, <span class="tok-num">25</span>, <span class="tok-num">10</span>};
+    <span class="tok-ty">int</span> sum = <span class="tok-num">0</span>, max = a[<span class="tok-num">0</span>];
+
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> i = <span class="tok-num">0</span>; i &lt; <span class="tok-num">6</span>; i++) {
+        sum += a[i];
+        <span class="tok-kw">if</span> (a[i] &gt; max) max = a[i];
+    }
+
+    <span class="tok-fn">printf</span>(<span class="tok-str">"sum     = %d\n"</span>, sum);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"average = %.2f\n"</span>, (<span class="tok-ty">double</span>)sum / <span class="tok-num">6</span>);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"maximum = %d\n"</span>, max);
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>sum     = 80
+average = 13.33
+maximum = 25</pre></div><h4 class="st">The accumulator pattern</h4><p>Three decisions make the pattern work. <b>Initial value:</b> sum starts at 0 because 0 is the identity for addition; max starts at <code>a[0]</code>, not 0, because all values might be negative. <b>Bound:</b> <code>i &lt; n</code>, never <code>i &lt;= n</code>. <b>Update:</b> one statement that moves the accumulator toward the answer.</p><div class="trace"><table><caption>Running the loop on <code>{12, 7, 19, 7, 25, 10}</code></caption><thead><tr><th>i</th><th>a[i]</th><th>sum after</th><th>max after</th></tr></thead><tbody><tr><td>0</td><td>12</td><td>12</td><td>12</td></tr><tr><td>1</td><td>7</td><td>19</td><td>12</td></tr><tr><td>2</td><td>19</td><td>38</td><td>19</td></tr><tr><td>3</td><td>7</td><td>45</td><td>19</td></tr><tr><td>4</td><td>25</td><td>70</td><td>25</td></tr><tr><td>5</td><td>10</td><td>80</td><td>25</td></tr></tbody></table></div><div class="call key"><b class="lab">Average needs a cast</b><p><code>sum / n</code> is integer division. <code>(double)sum / n</code> converts before dividing. This single line is worth a mark in almost every array question.</p></div><div class="call pit"><b class="lab">Initialising max to zero</b><p>It works for marks and fails for temperatures below zero. Start from the first element, or from <code>INT_MIN</code> (<code>&lt;limits.h&gt;</code>) when the array may be empty. An empty array has no maximum; handle that case explicitly.</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>4 questions</span></div><ol><li>Write the loop that counts how many elements are greater than 50.<details class="qa"><summary>Answer</summary><div><p><code>int c = 0; for (int i = 0; i &lt; n; i++) if (a[i] &gt; 50) c++;</code>. Initialise the counter to 0 before the loop.</p></div></details></li><li>Why does <code>sum</code> start at 0 but <code>max</code> at <code>a[0]</code>?<details class="qa"><summary>Answer</summary><div><p>0 is the identity for addition, so it does not affect the total. For maximum, 0 is a real value that may be larger than every element; starting from the first element guarantees the comparison is meaningful.</p></div></details></li><li>What is the average of the array above, to two decimals?<details class="qa"><summary>Answer</summary><div><p>80 / 6 = 13.333…, so <code>13.33</code>. Without the cast the program would print <code>13.00</code>.</p></div></details></li><li>How would you print the array in reverse without changing it?<details class="qa"><summary>Answer</summary><div><p>Loop from <code>n - 1</code> down to 0: <code>for (int i = n - 1; i &gt;= 0; i--) printf("%d ", a[i]);</code>. The array stays in its original order.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u3s3" data-sid="u3s3" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S3</b> 50 min</p>
+<h2>Bounds, sizes and passing arrays</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Pass an array and its length together, and keep sizeof out of the function.</span></p>
+<p>C does not carry an array's length with it. A function that receives an array receives a pointer to the first element, so it must also receive the count. This is not a design flaw to work around; it is the reason <code>n</code> appears in every array parameter list.</p><figure class="code"><div class="cap"><b>passarr.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">int</span> total(<span class="tok-kw">const</span> <span class="tok-ty">int</span> a[], <span class="tok-ty">int</span> n) {
+    <span class="tok-ty">int</span> s = <span class="tok-num">0</span>;
+    <span class="tok-fn">printf</span>(<span class="tok-str">"inside: parameter is a pointer? %s\n"</span>,
+           <span class="tok-kw">sizeof</span> a == <span class="tok-kw">sizeof</span>(<span class="tok-ty">int</span> *) ? <span class="tok-str">"yes"</span> : <span class="tok-str">"no"</span>);
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> i = <span class="tok-num">0</span>; i &lt; n; i++) s += a[i];
+    <span class="tok-kw">return</span> s;
+}
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">int</span> a[<span class="tok-num">4</span>] = {<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">3</span>, <span class="tok-num">4</span>};
+    <span class="tok-fn">printf</span>(<span class="tok-str">"total = %d\n"</span>, total(a, <span class="tok-num">4</span>));
+    <span class="tok-fn">printf</span>(<span class="tok-str">"sizeof a in main = %zu bytes\n"</span>, <span class="tok-kw">sizeof</span> a);
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>inside: parameter is a pointer? yes
+total = 10
+sizeof a in main = 16 bytes</pre></div><p><code>int total(const int a[], int n)</code> and <code>int total(const int *a, int n)</code> mean exactly the same thing to the compiler. The bracket form documents that <code>a</code> is used as an array. The <code>const</code> promises the function will not modify the caller's elements, which lets the compiler catch an accidental <code>a[i] = 0</code>.</p><div class="tw"><table class=""><caption>Three sizes that are easy to confuse</caption><thead><tr><th>Expression</th><th>Where</th><th>Value</th></tr></thead><tbody><tr><td><code>sizeof a</code></td><td>in <code>main</code>, array declared there</td><td>whole block: 16 bytes</td></tr><tr><td><code>sizeof a</code></td><td>inside the function, parameter</td><td>pointer size: 8 bytes on 64-bit</td></tr><tr><td><code>sizeof a[0]</code></td><td>anywhere</td><td>one element: 4 bytes</td></tr><tr><td><code>sizeof a / sizeof a[0]</code></td><td>only where the array is declared</td><td>element count: 4</td></tr></tbody></table></div><div class="call pit"><b class="lab">The classic size bug</b><p>Writing <code>int n = sizeof a / sizeof a[0];</code> inside a function gives <code>2</code> on a 64-bit machine (8 / 4), not the real length. Pass <code>n</code> from the caller. Compilers warn with <code>-Wsizeof-array-argument</code> on some versions; do not rely on it.</p></div><p>Bounds are the other half of the contract. C performs no checking: <code>a[n]</code> reads whatever happens to follow the block. It may print a plausible number today and corrupt data tomorrow. A correct program proves <code>0 &lt;= i &lt; n</code> before every access.</p><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>Why does an array parameter need a separate length?<details class="qa"><summary>Answer</summary><div><p>Because the parameter is a pointer, not the array; the size information is lost at the call. The function cannot recover it from <code>sizeof</code>.</p></div></details></li><li>What does <code>const</code> in <code>const int a[]</code> prevent?<details class="qa"><summary>Answer</summary><div><p>Assignments to <code>a[i]</code> inside the function. The caller's data is read-only through that pointer. It does not prevent changing the pointer itself.</p></div></details></li><li>Is <code>a[10]</code> a compile error for <code>int a[10]</code>?<details class="qa"><summary>Answer</summary><div><p>No. C does not check bounds at compile time or at run time. It is undefined behaviour — anything may happen, including appearing to work.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u3s4" data-sid="u3s4" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S4</b> 50 min</p>
+<h2>Strings are char arrays with a terminator</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Read and write text as characters, and respect the zero byte.</span></p>
+<p>A C string is a <code>char</code> array with a terminator: the byte <code>'\0'</code> marks the end. The characters before it are the text; the terminator is not part of the visible string but it must exist. Every string function relies on it.</p><figure class="code"><div class="cap"><b>strings.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+<span class="tok-pp">#include &lt;string.h&gt;</span>
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">char</span> word[] = <span class="tok-str">"C"</span>;
+    <span class="tok-ty">char</span> name[] = <span class="tok-str">"Ada"</span>;
+
+    <span class="tok-fn">printf</span>(<span class="tok-str">"word takes %zu bytes (1 char + terminator)\n"</span>, <span class="tok-kw">sizeof</span> word);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"name = %s, strlen = %zu\n"</span>, name, <span class="tok-fn">strlen</span>(name));
+
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> i = <span class="tok-num">0</span>; name[i] != <span class="tok-str">'\0'</span>; i++) {
+        <span class="tok-fn">printf</span>(<span class="tok-str">"%c=%d "</span>, name[i], name[i]);
+    }
+    <span class="tok-fn">printf</span>(<span class="tok-str">"\n"</span>);
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>word takes 2 bytes (1 char + terminator)
+name = Ada, strlen = 3
+A=65 d=100 a=97 </pre></div><p><code>word</code> takes two bytes: <code>'C'</code> and <code>'\0'</code>. <code>strlen(name)</code> returns 3, while <code>sizeof name</code> is 4. The difference is the terminator — and it is the source of a great many off-by-one bugs.</p><div class="tw"><table class=""><caption>Three ways to create text</caption><thead><tr><th>Form</th><th>Writable?</th><th>Size</th><th>Notes</th></tr></thead><tbody><tr><td><code>char s[] = "abc";</code></td><td>yes</td><td>4 bytes</td><td>copies the literal plus terminator</td></tr><tr><td><code>char *s = "abc";</code></td><td>no (undefined)</td><td>pointer</td><td>points at a read-only literal</td></tr><tr><td><code>char s[10] = "abc";</code></td><td>yes</td><td>10 bytes</td><td>rest zero-filled; room to grow</td></tr></tbody></table></div><div class="call pit"><b class="lab">Modifying a string literal</b><p><code>char *s = "abc"; s[0] = 'A';</code> is undefined behaviour and often crashes. The literal may live in read-only memory. Copy it into an array first, or declare it as an array: <code>char s[] = "abc";</code>.</p></div><div class="call key"><b class="lab">The terminator is the contract</b><p>A <code>char</code> array is not automatically a string. If you fill it by hand — say with <code>getchar</code> — you must append <code>'\0'</code> before passing it to <code>printf("%s")</code> or <code>strlen</code>. Otherwise those functions keep reading past the data looking for a zero that is not there.</p></div><p>Character constants use single quotes: <code>'A'</code> is one <code>char</code>. String literals use double quotes: <code>"A"</code> is two bytes. They are not interchangeable, and the compiler will usually catch the mistake if you keep the types honest.</p><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>How many bytes does <code>char s[] = "hello";</code> occupy?<details class="qa"><summary>Answer</summary><div><p>Six: five letters plus the terminating <code>'\0'</code>.</p></div></details></li><li>Why is <code>sizeof</code> not the length of a string?<details class="qa"><summary>Answer</summary><div><p><code>sizeof</code> measures the array's storage, including unused capacity and the terminator. <code>strlen</code> counts characters up to — but not including — the terminator.</p></div></details></li><li>What happens if a <code>char</code> array has no <code>'\0'</code>?<details class="qa"><summary>Answer</summary><div><p>It is not a valid C string. Functions such as <code>printf("%s")</code> and <code>strlen</code> read past the end until they happen to find a zero byte, causing garbage output or a crash.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u3s5" data-sid="u3s5" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S5</b> 50 min</p>
+<h2>strlen and the manual loop</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Implement the length loop yourself, then use the library without abusing it.</span></p>
+<p><code>strlen</code> is a library function with an obvious loop inside. Writing that loop yourself once is the fastest way to understand what the library promises — and what it costs: every call walks the string from the beginning, so <code>strlen</code> inside a loop can turn linear code into quadratic code.</p><figure class="code"><div class="cap"><b>strlenmanual.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+<span class="tok-pp">#include &lt;string.h&gt;</span>
+
+<span class="tok-ty">size_t</span> my_strlen(<span class="tok-kw">const</span> <span class="tok-ty">char</span> s[]) {
+    <span class="tok-ty">size_t</span> n = <span class="tok-num">0</span>;
+    <span class="tok-kw">while</span> (s[n] != <span class="tok-str">'\0'</span>) n++;
+    <span class="tok-kw">return</span> n;
+}
+
+<span class="tok-ty">int</span> count_vowels(<span class="tok-kw">const</span> <span class="tok-ty">char</span> s[]) {
+    <span class="tok-ty">int</span> count = <span class="tok-num">0</span>;
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> i = <span class="tok-num">0</span>; s[i] != <span class="tok-str">'\0'</span>; i++) {
+        <span class="tok-ty">char</span> c = s[i];
+        <span class="tok-kw">if</span> (c == <span class="tok-str">'a'</span> || c == <span class="tok-str">'e'</span> || c == <span class="tok-str">'i'</span> ||
+            c == <span class="tok-str">'o'</span> || c == <span class="tok-str">'u'</span>) count++;
+    }
+    <span class="tok-kw">return</span> count;
+}
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">char</span> s[] = <span class="tok-str">"programming"</span>;
+    <span class="tok-fn">printf</span>(<span class="tok-str">"strlen    = %zu\n"</span>, <span class="tok-fn">strlen</span>(s));
+    <span class="tok-fn">printf</span>(<span class="tok-str">"my_strlen = %zu\n"</span>, my_strlen(s));
+    <span class="tok-fn">printf</span>(<span class="tok-str">"vowels    = %d\n"</span>, count_vowels(s));
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>strlen    = 11
+my_strlen = 11
+vowels    = 3</pre></div><h4 class="st">What the two versions share</h4><p>Both stop at the first zero byte. Neither knows the array's capacity. Both return a count of characters, not bytes of storage. The library version is optimised and may read several bytes at a time, but the contract is the same — and it is why passing a non-terminated array is never safe.</p><div class="tw"><table class=""><caption><code>strlen</code> versus the manual loop</caption><thead><tr><th>Question</th><th><code>strlen</code></th><th>Manual loop</th></tr></thead><tbody><tr><td>Where is the code?</td><td><code>&lt;string.h&gt;</code></td><td>your file</td></tr><tr><td>Time complexity</td><td>O(n)</td><td>O(n)</td></tr><tr><td>Return type</td><td><code>size_t</code></td><td>whatever you declare — use <code>size_t</code></td></tr><tr><td>Stops at</td><td>first <code>'\0'</code></td><td>first <code>'\0'</code></td></tr><tr><td>Safe on unterminated data?</td><td>no</td><td>no</td></tr><tr><td>Why use it?</td><td>tested, optimised, familiar</td><td>to understand the contract; in an exam that asks you to write it</td></tr></tbody></table></div><div class="call pit"><b class="lab"><code>strlen</code> in a loop condition</b><p><code>for (int i = 0; i &lt; strlen(s); i++)</code> recomputes the length on every iteration, making the loop O(n²). Store it: <code>size_t n = strlen(s); for (size_t i = 0; i &lt; n; i++)</code>. The compiler may hoist the call, but do not rely on it.</p></div><div class="call note"><b class="lab">Other string functions you will use</b><p><code>strcmp(a, b)</code> compares lexicographically and returns 0 when equal — not 1. <code>strcpy</code> and <code>strcat</code> have no destination size; prefer <code>snprintf</code> or check the buffer yourself. <code>strchr(s, c)</code> finds a character. All of them depend on the terminator.</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>Why does <code>strlen</code> return <code>size_t</code> rather than <code>int</code>?<details class="qa"><summary>Answer</summary><div><p>A string's length is a size, which cannot be negative and may exceed <code>INT_MAX</code> on a large object. <code>size_t</code> is the unsigned type designed for sizes. Print it with <code>%zu</code>.</p></div></details></li><li>Write a loop that prints a string backwards.<details class="qa"><summary>Answer</summary><div><p><code>size_t n = strlen(s); while (n &gt; 0) putchar(s[--n]);</code>. Decrement before use so the first character printed is the last one.</p></div></details></li><li>What is the time cost of calling <code>strlen</code> inside a loop condition?<details class="qa"><summary>Answer</summary><div><p>O(n) per iteration, so O(n²) overall. Store the length in a variable before the loop.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u3s6" data-sid="u3s6" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S6</b> 50 min</p>
+<h2>Reading lines safely with fgets</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Read text with a size limit, strip the newline, and avoid the unsafe alternatives.</span></p>
+<p><code>scanf("%s")</code> stops at whitespace and has no idea how big the destination is. <code>fgets</code> takes the size and reads the rest of the line, newline included. For text input, <code>fgets</code> is the safer default.</p><figure class="code"><div class="cap"><b>fgets.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+<span class="tok-pp">#include &lt;string.h&gt;</span>
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">char</span> line[<span class="tok-num">80</span>];
+
+    <span class="tok-fn">printf</span>(<span class="tok-str">"Your name: "</span>);
+    <span class="tok-kw">if</span> (<span class="tok-fn">fgets</span>(line, <span class="tok-kw">sizeof</span> line, stdin) == NULL) <span class="tok-kw">return</span> <span class="tok-num">1</span>;
+
+    line[strcspn(line, <span class="tok-str">"\n"</span>)] = <span class="tok-str">'\0'</span>;   <span class="tok-cm">/* remove the newline */</span>
+    <span class="tok-fn">printf</span>(<span class="tok-str">"Hello, %s! (%zu characters)\n"</span>, line, <span class="tok-fn">strlen</span>(line));
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>Your name: Ada Lovelace
+Hello, Ada Lovelace! (12 characters)</pre></div><p><code>fgets</code> reads at most <code>sizeof line - 1</code> characters and always terminates the buffer. If the line is longer, the remainder stays in the input for the next read — a fact worth remembering when a program seems to skip a prompt.</p><div class="tw"><table class=""><caption>Reading text: the trade-off</caption><thead><tr><th>Function</th><th>Stops at</th><th>Keeps newline?</th><th>Bound-safe?</th><th>Use when</th></tr></thead><tbody><tr><td><code>scanf("%s")</code></td><td>whitespace</td><td>no</td><td>no</td><td>one word, and you trust the input</td></tr><tr><td><code>scanf("%19s")</code></td><td>whitespace</td><td>no</td><td>yes, with width</td><td>a short token, width known</td></tr><tr><td><code>fgets(buf, n, stdin)</code></td><td>newline or n−1 chars</td><td>yes</td><td>yes</td><td>a line of text</td></tr><tr><td><code>getchar()</code></td><td>one character at a time</td><td>—</td><td>yes</td><td>custom parsing</td></tr></tbody></table></div><div class="call pit"><b class="lab">The newline is part of the line</b><p><code>fgets</code> stores the <code>'\n'</code> if there is room. If you compare the result with <code>"yes"</code> it will not match, and printing it adds a blank line. Strip it with <code>line[strcspn(line, "\n")] = '\0';</code>.</p></div><div class="call key"><b class="lab">Never use gets</b><p><code>gets</code> cannot be used safely because it has no size parameter; it was removed from the language in C11. Any textbook that still teaches it is teaching a bug. Use <code>fgets</code>.</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>Why is <code>fgets(line, sizeof line, stdin)</code> safer than <code>scanf("%s", line)</code>?<details class="qa"><summary>Answer</summary><div><p><code>fgets</code> is told the buffer size and cannot write past it. <code>scanf("%s")</code> keeps writing until it hits whitespace, however long that is.</p></div></details></li><li>What does <code>strcspn(line, "\n")</code> return?<details class="qa"><summary>Answer</summary><div><p>The index of the first newline, or the string length if there is no newline. Assigning <code>'\0'</code> there removes the newline without needing to know its position.</p></div></details></li><li>After reading a number with <code>scanf("%d")</code>, why might a following <code>fgets</code> read an empty line?<details class="qa"><summary>Answer</summary><div><p>The newline after the number is still in the input buffer, so <code>fgets</code> reads it immediately and returns an empty-looking line. Consume it (for example with <code>getchar()</code>) before reading the next line.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u3s7" data-sid="u3s7" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S7</b> 50 min</p>
+<h2>while and do-while</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Choose the loop whose test point matches the problem, and avoid the classic semicolon bug.</span></p>
+<p><code>while</code> tests before the body; <code>do-while</code> tests after it. Use <code>do-while</code> when the body must run at least once — menus, retry loops, and input validation. The semicolon after <code>while (condition)</code> is part of the syntax.</p><figure class="code"><div class="cap"><b>dowhile.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">int</span> n;
+
+    <span class="tok-kw">do</span> {
+        <span class="tok-fn">printf</span>(<span class="tok-str">"n (0 to stop): "</span>);
+        <span class="tok-kw">if</span> (<span class="tok-fn">scanf</span>(<span class="tok-str">"%d"</span>, &amp;n) != <span class="tok-num">1</span>) <span class="tok-kw">break</span>;
+        <span class="tok-kw">if</span> (n != <span class="tok-num">0</span>) <span class="tok-fn">printf</span>(<span class="tok-str">"square = %d\n"</span>, n * n);
+    } <span class="tok-kw">while</span> (n != <span class="tok-num">0</span>);
+
+    <span class="tok-fn">printf</span>(<span class="tok-str">"done\n"</span>);
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>n (0 to stop): 3
+square = 9
+n (0 to stop): 4
+square = 16
+n (0 to stop): 0
+done</pre></div><div class="tw"><table class=""><caption>Choosing the loop</caption><thead><tr><th>Loop</th><th>Test</th><th>Minimum runs</th><th>Typical use</th></tr></thead><tbody><tr><td><code>while (c)</code></td><td>before the body</td><td>0</td><td>read until EOF; condition may start false</td></tr><tr><td><code>do { } while (c);</code></td><td>after the body</td><td>1</td><td>menu; validate then repeat</td></tr><tr><td><code>for (i = 0; i &lt; n; i++)</code></td><td>before the body</td><td>0</td><td>known count, array traversal</td></tr></tbody></table></div><div class="call pit"><b class="lab">The semicolon and the break</b><p><code>do { … } while (n != 0)</code> needs a semicolon at the end. And <code>break</code> inside a <code>do-while</code> leaves the loop immediately, skipping the condition — useful for a failed <code>scanf</code>, but do not use it as the normal exit.</p></div><p>Infinite loops are sometimes intentional: <code>for (;;)</code> with a <code>break</code> or <code>return</code> inside. They are acceptable when the exit is clear and near the top. They are a bug when the condition depends on a variable the body never changes.</p><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>When is <code>do-while</code> the honest choice?<details class="qa"><summary>Answer</summary><div><p>When the action must happen once regardless of the condition — showing a menu, reading at least one value, or retrying until valid input arrives.</p></div></details></li><li>How many times does <code>int i = 10; do { i++; } while (i &lt; 5);</code> run?<details class="qa"><summary>Answer</summary><div><p>Once. The body runs before the first test, then <code>i</code> is 11 and the condition is false.</p></div></details></li><li>Convert the square program to a <code>while</code> loop that behaves the same for the first input.<details class="qa"><summary>Answer</summary><div><p>Read once before the loop, then <code>while (n != 0) { …; read again; }</code>. The duplication of the read is exactly what <code>do-while</code> removes.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u3s8" data-sid="u3s8" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S8</b> 50 min</p>
+<h2>Linear search</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Find a key in unsorted data and report “not found” without ambiguity.</span></p>
+<p>Linear search checks elements from the start until it finds the key or runs out. It is the only search that works on unsorted data, and it is the baseline every other search is compared against.</p><figure class="code"><div class="cap"><b>search.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">int</span> linear_search(<span class="tok-kw">const</span> <span class="tok-ty">int</span> a[], <span class="tok-ty">int</span> n, <span class="tok-ty">int</span> key) {
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> i = <span class="tok-num">0</span>; i &lt; n; i++) {
+        <span class="tok-kw">if</span> (a[i] == key) <span class="tok-kw">return</span> i;   <span class="tok-cm">/* first match */</span>
+    }
+    <span class="tok-kw">return</span> -<span class="tok-num">1</span>;                       <span class="tok-cm">/* not found */</span>
+}
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">int</span> marks[<span class="tok-num">6</span>] = {<span class="tok-num">72</span>, <span class="tok-num">81</span>, <span class="tok-num">64</span>, <span class="tok-num">90</span>, <span class="tok-num">81</span>, <span class="tok-num">55</span>};
+
+    <span class="tok-fn">printf</span>(<span class="tok-str">"search 81  -&gt; index %d\n"</span>, linear_search(marks, <span class="tok-num">6</span>, <span class="tok-num">81</span>));
+    <span class="tok-fn">printf</span>(<span class="tok-str">"search 64  -&gt; index %d\n"</span>, linear_search(marks, <span class="tok-num">6</span>, <span class="tok-num">64</span>));
+    <span class="tok-fn">printf</span>(<span class="tok-str">"search 100 -&gt; index %d\n"</span>, linear_search(marks, <span class="tok-num">6</span>, <span class="tok-num">100</span>));
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>search 81  -&gt; index 1
+search 64  -&gt; index 2
+search 100 -&gt; index -1</pre></div><p>Returning the index is more useful than returning a boolean: the caller can print the position, update the element, or distinguish “not found” (−1) from “found at position 0”. The sentinel value must be impossible as a real index, which is why −1 is chosen rather than 0.</p><div class="trace"><table><caption>Searching for 81 in <code>{72, 81, 64, 90, 81, 55}</code></caption><thead><tr><th>i</th><th>a[i]</th><th>Equal?</th><th>Action</th></tr></thead><tbody><tr><td>0</td><td>72</td><td>no</td><td>continue</td></tr><tr><td>1</td><td>81</td><td>yes</td><td>return 1</td></tr></tbody></table></div><div class="tw"><table class=""><caption>Cost of linear search</caption><thead><tr><th>Case</th><th>Comparisons</th><th>Example</th></tr></thead><tbody><tr><td>best</td><td>1</td><td>key is the first element</td></tr><tr><td>worst</td><td><code>n</code></td><td>key is last or absent</td></tr><tr><td>average</td><td>about <code>n/2</code></td><td>random key in a random array</td></tr><tr><td>time complexity</td><td>O(n)</td><td>doubling the array doubles the work</td></tr></tbody></table></div><div class="call key"><b class="lab">Return the first match, or say which match</b><p>If duplicates matter, decide explicitly: first index, last index, or count. A function that silently returns the first is fine only when the caller knows that. In an exam, state the rule in one sentence before the code.</p></div><div class="call pit"><b class="lab">Searching with the wrong bound</b><p><code>i &lt;= n</code> reads one element past the end. On the last iteration <code>a[n]</code> is outside the array. The loop condition is <code>i &lt; n</code>, always.</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>What does the function return for a key that appears twice?<details class="qa"><summary>Answer</summary><div><p>The index of the first occurrence, because it returns immediately on the first match. For the array above, 81 returns 1, not 4.</p></div></details></li><li>How many comparisons for a 100-element array in the worst case?<details class="qa"><summary>Answer</summary><div><p>100 — the key is the last element or absent. On average, about 50.</p></div></details></li><li>Why is −1 a better “not found” value than 0?<details class="qa"><summary>Answer</summary><div><p>0 is a valid index. Returning 0 for “not found” would be indistinguishable from finding the key at the first position.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u3s9" data-sid="u3s9" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S9</b> 50 min</p>
+<h2>Reverse, count and other array moves</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Recognise traverse, accumulate, swap and count — and choose the right indices.</span></p>
+<p>Most array questions are one of four moves: traverse, accumulate, swap, or count. Once you see the move, the code is short. This session practises swap (reverse in place) and count (frequency).</p><figure class="code"><div class="cap"><b>algos.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">void</span> reverse(<span class="tok-ty">int</span> a[], <span class="tok-ty">int</span> n) {
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> i = <span class="tok-num">0</span>, j = n - <span class="tok-num">1</span>; i &lt; j; i++, j--) {
+        <span class="tok-ty">int</span> t = a[i];
+        a[i] = a[j];
+        a[j] = t;
+    }
+}
+
+<span class="tok-ty">int</span> count_key(<span class="tok-kw">const</span> <span class="tok-ty">int</span> a[], <span class="tok-ty">int</span> n, <span class="tok-ty">int</span> key) {
+    <span class="tok-ty">int</span> c = <span class="tok-num">0</span>;
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> i = <span class="tok-num">0</span>; i &lt; n; i++) <span class="tok-kw">if</span> (a[i] == key) c++;
+    <span class="tok-kw">return</span> c;
+}
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">int</span> a[<span class="tok-num">8</span>] = {<span class="tok-num">4</span>, <span class="tok-num">7</span>, <span class="tok-num">2</span>, <span class="tok-num">7</span>, <span class="tok-num">9</span>, <span class="tok-num">7</span>, <span class="tok-num">1</span>, <span class="tok-num">3</span>};
+
+    reverse(a, <span class="tok-num">8</span>);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"reversed:"</span>);
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> i = <span class="tok-num">0</span>; i &lt; <span class="tok-num">8</span>; i++) <span class="tok-fn">printf</span>(<span class="tok-str">" %d"</span>, a[i]);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"\nsevens = %d\n"</span>, count_key(a, <span class="tok-num">8</span>, <span class="tok-num">7</span>));
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>reversed: 3 1 7 9 7 2 7 4
+sevens = 3</pre></div><h4 class="st">Reverse in place</h4><p>Two indices start at the ends and move toward each other. The loop condition <code>i &lt; j</code> stops before they cross, so the middle element of an odd-length array is left alone — swapping it with itself would be harmless but pointless. The swap needs a temporary; the same three-line exchange appeared in Unit 2.</p><div class="trace"><table><caption>Reversing <code>{4, 7, 2, 7, 9, 7, 1, 3}</code></caption><thead><tr><th>i</th><th>j</th><th>Swap</th><th>Array after</th></tr></thead><tbody><tr><td>0</td><td>7</td><td>4 ↔ 3</td><td><code>3 7 2 7 9 7 1 4</code></td></tr><tr><td>1</td><td>6</td><td>7 ↔ 1</td><td><code>3 1 2 7 9 7 7 4</code></td></tr><tr><td>2</td><td>5</td><td>2 ↔ 7</td><td><code>3 1 7 7 9 7 2 4</code></td></tr><tr><td>3</td><td>4</td><td>7 ↔ 9</td><td><code>3 1 7 9 7 7 2 4</code></td></tr><tr><td>4</td><td>3</td><td>stop — <code>i &gt; j</code></td><td>unchanged</td></tr></tbody></table></div><p>Counting is the accumulator pattern with a condition: increment only when the element matches. The count is independent of order, which is why the reversed array still contains three 7s.</p><div class="call key"><b class="lab">Recognising the move</b><p>“Find how many…” → counter. “Find the largest…” → running maximum. “Put them in the opposite order…” → two indices and swap. “Find the position of…” → index variable or early return. Naming the move before writing code prevents most off-by-one errors.</p></div><div class="call pit"><b class="lab">Reversing with one index</b><p><code>for (int i = 0; i &lt; n; i++) swap(a[i], a[n-1-i]);</code> works only if the loop stops at the middle; otherwise it reverses the array twice and returns it to the original order. Use two indices or <code>i &lt; n / 2</code>.</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>Why does the reverse loop use <code>i &lt; j</code> rather than <code>i &lt;= j</code>?<details class="qa"><summary>Answer</summary><div><p>When <code>i == j</code> there is one element left in the middle; swapping it with itself changes nothing. <code>&lt;</code> stops one step earlier and avoids the pointless swap.</p></div></details></li><li>Write a loop that finds the position of the smallest element.<details class="qa"><summary>Answer</summary><div><p><code>int p = 0; for (int i = 1; i &lt; n; i++) if (a[i] &lt; a[p]) p = i;</code>. Start at 1 because index 0 is the initial candidate.</p></div></details></li><li>How would you count how many elements are even?<details class="qa"><summary>Answer</summary><div><p><code>int c = 0; for (int i = 0; i &lt; n; i++) if (a[i] % 2 == 0) c++;</code>. Same accumulation, different condition.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u3s10" data-sid="u3s10" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S10</b> 50 min</p>
+<h2>Two-index walks: palindrome check</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Read a string from both ends at once, and handle the empty case without unsigned underflow.</span></p>
+<p>A palindrome reads the same forwards and backwards. Checking one is a two-index walk from the ends inward — the same shape as the reverse algorithm, but without modifying anything.</p><figure class="code"><div class="cap"><b>palindrome.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+<span class="tok-pp">#include &lt;string.h&gt;</span>
+
+<span class="tok-ty">int</span> is_palindrome(<span class="tok-kw">const</span> <span class="tok-ty">char</span> s[]) {
+    <span class="tok-ty">size_t</span> i = <span class="tok-num">0</span>;
+    <span class="tok-ty">size_t</span> j = <span class="tok-fn">strlen</span>(s);
+    <span class="tok-kw">if</span> (j == <span class="tok-num">0</span>) <span class="tok-kw">return</span> <span class="tok-num">1</span>;
+    j--;
+    <span class="tok-kw">while</span> (i &lt; j) {
+        <span class="tok-kw">if</span> (s[i] != s[j]) <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+        i++;
+        j--;
+    }
+    <span class="tok-kw">return</span> <span class="tok-num">1</span>;
+}
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-fn">printf</span>(<span class="tok-str">"madam -&gt; %d\n"</span>, is_palindrome(<span class="tok-str">"madam"</span>));
+    <span class="tok-fn">printf</span>(<span class="tok-str">"abca  -&gt; %d\n"</span>, is_palindrome(<span class="tok-str">"abca"</span>));
+    <span class="tok-fn">printf</span>(<span class="tok-str">"empty -&gt; %d\n"</span>, is_palindrome(<span class="tok-str">""</span>));
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>madam -&gt; 1
+abca  -&gt; 0
+empty -&gt; 1</pre></div><div class="trace"><table><caption>Checking <code>"madam"</code></caption><thead><tr><th>i</th><th>j</th><th>s[i]</th><th>s[j]</th><th>Result</th></tr></thead><tbody><tr><td>0</td><td>4</td><td><code>m</code></td><td><code>m</code></td><td>continue</td></tr><tr><td>1</td><td>3</td><td><code>a</code></td><td><code>a</code></td><td>continue</td></tr><tr><td>2</td><td>2</td><td>—</td><td>—</td><td><code>i &lt; j</code> false → 1</td></tr></tbody></table></div><p>For <code>"abca"</code>, the first comparison is <code>a</code> versus <code>a</code>, then <code>b</code> versus <code>c</code> fails, so the function returns 0 without examining the rest. Early exit is correct here: one mismatch is enough to disprove the property.</p><div class="call note"><b class="lab">Case and punctuation</b><p>The definition usually ignores case and spaces: “A man, a plan, a canal” is a palindrome. If the question says so, normalise first — lowercase letters with <code>tolower</code> from <code>&lt;ctype.h&gt;</code>, and skip non-letters. State the rule you implement; examiners mark the rule as much as the loop.</p></div><div class="call pit"><b class="lab">Empty and one-character strings</b><p>Both are palindromes by definition. The guard for length zero prevents <code>j--</code> from wrapping around an unsigned <code>size_t</code> to a huge value. This is a real trap: unsigned underflow does not become negative.</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>Why is <code>j</code> declared <code>size_t</code> and decremented only after the empty check?<details class="qa"><summary>Answer</summary><div><p><code>strlen</code> returns <code>size_t</code>. Decrementing 0 would wrap to <code>SIZE_MAX</code>, and the loop would read far outside the string. The guard handles the empty case first.</p></div></details></li><li>How many comparisons for a 10-character palindrome?<details class="qa"><summary>Answer</summary><div><p>Five — each pair is compared once, and the loop stops when the indices meet in the middle.</p></div></details></li><li>Does the function modify the string?<details class="qa"><summary>Answer</summary><div><p>No. It only reads through indices. If the parameter were <code>char s[]</code>, the function still could modify it, but this implementation does not; <code>const char s[]</code> would document that.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u3s11" data-sid="u3s11" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S11</b> 50 min</p>
+<h2>Worked example: text statistics</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Walk a line once and maintain four independent counters.</span></p>
+<p>This program combines the unit: read a line, walk it once, and count four different things. It is the shape of most text-processing exercises — and of the practical questions in CLA-2.</p><figure class="code"><div class="cap"><b>textstats.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+<span class="tok-pp">#include &lt;string.h&gt;</span>
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">char</span> line[<span class="tok-num">200</span>];
+    <span class="tok-ty">int</span> words = <span class="tok-num">0</span>, vowels = <span class="tok-num">0</span>, digits = <span class="tok-num">0</span>, in_word = <span class="tok-num">0</span>;
+
+    <span class="tok-fn">printf</span>(<span class="tok-str">"Line: "</span>);
+    <span class="tok-kw">if</span> (<span class="tok-fn">fgets</span>(line, <span class="tok-kw">sizeof</span> line, stdin) == NULL) <span class="tok-kw">return</span> <span class="tok-num">1</span>;
+    line[strcspn(line, <span class="tok-str">"\n"</span>)] = <span class="tok-str">'\0'</span>;
+
+    <span class="tok-kw">for</span> (<span class="tok-ty">size_t</span> i = <span class="tok-num">0</span>; line[i] != <span class="tok-str">'\0'</span>; i++) {
+        <span class="tok-ty">char</span> c = line[i];
+        <span class="tok-kw">if</span> (c == <span class="tok-str">'a'</span> || c == <span class="tok-str">'e'</span> || c == <span class="tok-str">'i'</span> ||
+            c == <span class="tok-str">'o'</span> || c == <span class="tok-str">'u'</span> ||
+            c == <span class="tok-str">'A'</span> || c == <span class="tok-str">'E'</span> || c == <span class="tok-str">'I'</span> ||
+            c == <span class="tok-str">'O'</span> || c == <span class="tok-str">'U'</span>) vowels++;
+        <span class="tok-kw">if</span> (c &gt;= <span class="tok-str">'0'</span> &amp;&amp; c &lt;= <span class="tok-str">'9'</span>) digits++;
+        <span class="tok-kw">if</span> (c == <span class="tok-str">' '</span> || c == <span class="tok-str">'\t'</span>) {
+            in_word = <span class="tok-num">0</span>;
+        } <span class="tok-kw">else</span> <span class="tok-kw">if</span> (!in_word) {
+            words++;
+            in_word = <span class="tok-num">1</span>;
+        }
+    }
+
+    <span class="tok-fn">printf</span>(<span class="tok-str">"chars = %zu\n"</span>, <span class="tok-fn">strlen</span>(line));
+    <span class="tok-fn">printf</span>(<span class="tok-str">"words = %d\n"</span>, words);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"vowels = %d\n"</span>, vowels);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"digits = %d\n"</span>, digits);
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>Line: C is small, but it is not simple. 42 times!
+chars = 43
+words = 10
+vowels = 10
+digits = 2</pre></div><h4 class="st">The word-counting idea</h4><p><code>in_word</code> remembers whether the previous character was part of a word. A word starts at the first non-space after a space (or at the start of the line). Incrementing on every letter would count characters, not words; incrementing on every space would be wrong for leading spaces and repeated spaces. The flag handles all three cases.</p><div class="tw"><table class=""><caption>One pass, four counters</caption><thead><tr><th>Counter</th><th>Incremented when</th><th>What it answers</th></tr></thead><tbody><tr><td><code>vowels</code></td><td>the character is a vowel</td><td>how many vowel letters</td></tr><tr><td><code>digits</code></td><td>the character is 0–9</td><td>how many digit characters</td></tr><tr><td><code>words</code></td><td>a non-space follows a space or the start</td><td>how many words</td></tr><tr><td><code>chars</code> (via <code>strlen</code>)</td><td>after the newline is removed</td><td>line length</td></tr></tbody></table></div><div class="call key"><b class="lab">Build it incrementally</b><p>First print the line back. Then add one counter. Recompile after each addition. A four-counter program written in one go is hard to debug because you cannot tell which rule is wrong. The exam clock rewards working code, not heroic typing.</p></div><div class="call pit"><b class="lab">Counting characters including the newline</b><p><code>strlen(line)</code> before stripping <code>'\n'</code> is one too many. The same applies to a trailing carriage return if the file came from Windows. Strip first, then measure.</p></div><div class="practice"><div class="ph"><h4>Extend it</h4><span>3 tasks</span></div><ol><li>Count consonants as well, without counting spaces or punctuation.<details class="qa"><summary>Answer</summary><div><p>Add <code>else if (isalpha(c)) consonants++;</code> after the vowel test, using <code>&lt;ctype.h&gt;</code>. The <code>else</code> avoids double-counting vowels.</p></div></details></li><li>Find the longest word and print its length.<details class="qa"><summary>Answer</summary><div><p>Track <code>current</code> and <code>best</code> lengths: reset <code>current</code> at a space, increment otherwise, and update <code>best</code> when <code>current &gt; best</code>. No second pass needed.</p></div></details></li><li>Why is <code>line[strcspn(line, "\n")] = '\0';</code> safe even when there is no newline?<details class="qa"><summary>Answer</summary><div><p><code>strcspn</code> returns the index of the terminator when no newline is found, so the assignment writes a zero over the existing zero. It is a no-op, not an out-of-bounds write.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u3s12" data-sid="u3s12" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S12</b> 50 min</p>
+<h2>Unit 3 review and CLA-2 drill</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Consolidate arrays, strings and iteration, and practise CLA-2 question shapes.</span></p>
+<p>Unit 3 supplies the data structures the rest of the course indexes into. If array bounds, terminators and pass-the-length are automatic, matrices and structs are mostly notation.</p><div class="tw"><table class=""><caption>The unit in eight lines</caption><thead><tr><th>Idea</th><th>The one thing to remember</th></tr></thead><tbody><tr><td>Array</td><td>contiguous elements, index 0 first, no bounds checking</td></tr><tr><td>Traversal</td><td><code>for (int i = 0; i &lt; n; i++)</code></td></tr><tr><td>Accumulator</td><td>initialise before the loop; cast for average</td></tr><tr><td>Array parameter</td><td>becomes a pointer; pass <code>n</code> separately</td></tr><tr><td>String</td><td><code>char</code> array ending in <code>'\0'</code></td></tr><tr><td><code>strlen</code></td><td>counts to the terminator; store it outside loops</td></tr><tr><td>Input</td><td><code>fgets</code> with a size, then strip the newline</td></tr><tr><td>Search</td><td>return an index, use −1 for not found</td></tr></tbody></table></div><h4 class="st">CLA-2 style questions</h4><div class="practice"><div class="ph"><h4>Rapid round</h4><span>6 questions · answers folded</span></div><ol><li><b>Predict.</b> <code>int a[5] = {3, 1, 4}; printf("%d", a[3]);</code><details class="qa"><summary>Answer</summary><div><p><code>0</code>. Missing initialisers are zero-filled.</p></div></details></li><li><b>Find the bug.</b> <code>for (int i = 0; i &lt;= 5; i++) sum += a[i];</code> for <code>int a[5]</code>.<details class="qa"><summary>Answer</summary><div><p><code>i &lt;= 5</code> reads <code>a[5]</code>, one past the end. Use <code>i &lt; 5</code>.</p></div></details></li><li><b>Explain.</b> Why does <code>sizeof a</code> change when <code>a</code> is passed to a function?<details class="qa"><summary>Answer</summary><div><p>The parameter is a pointer, so <code>sizeof</code> measures the pointer (8 bytes on 64-bit), not the array. The length must be passed separately.</p></div></details></li><li><b>Write.</b> A function that returns the largest element of an <code>int</code> array.<details class="qa"><summary>Answer</summary><div><p><code>int max(const int a[], int n){ int m = a[0]; for (int i = 1; i &lt; n; i++) if (a[i] &gt; m) m = a[i]; return m; }</code>. Assume <code>n &gt; 0</code>, or handle it explicitly.</p></div></details></li><li><b>Predict.</b> <code>char s[] = "hi"; printf("%zu %zu", sizeof s, strlen(s));</code><details class="qa"><summary>Answer</summary><div><p><code>3 2</code> — three bytes of storage, two visible characters.</p></div></details></li><li><b>Write.</b> Read a full name with spaces into a 50-byte buffer.<details class="qa"><summary>Answer</summary><div><p><code>char name[50]; fgets(name, sizeof name, stdin); name[strcspn(name, "\n")] = '\0';</code>.</p></div></details></li></ol></div><div class="call key"><b class="lab">Ten-mark question: “Read 10 integers, print them in reverse, and print the average.”</b><p><b>Plan.</b> (1) <code>int a[10];</code> (2) loop <code>scanf</code> with a checked return. (3) Sum while reading. (4) Print from index 9 down to 0. (5) Print <code>(double)sum / 10</code>. <b>Marks come from</b> correct bounds, the cast, and not re-reading the array to sum it.</p></div><p>Next: loops inside loops, matrices, and the first honest comparison of algorithms by cost.</p>
+</article>
+<nav class="pager" aria-label="Unit navigation"><a href="unit2.html"><span>Previous unit</span><b>Functions, pointers &amp; recursion</b></a><a class="r" href="unit4.html"><span>Next unit</span><b>Nested loops, matrices &amp; trade-offs →</b></a></nav>
+</main></div>
+<div class="status" aria-hidden="true"><span><b>Unit 3</b> · <span class="sn">S1</span> · Arrays</span><span class="pc">0%</span></div>
+<footer class="wrap foot">
+  <div><span class="big">C.</span><br>Programming for Problem Solving · 26CSE1002J</div>
+  <div>Five units · sixty sessions<br>Compiled for the 2026 syllabus</div>
+  <div><a href="index.html">Course home</a><br><a href="#top">Back to top ↑</a></div>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>

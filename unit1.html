@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en" data-unit="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Types, Expressions &amp; Decisions — C · 26CSE1002J</title>
+<meta name="description" content="Unit 1 of the C course: data types, operators, input and output, and decision making with if, else and switch.">
+<script>try{var t=localStorage.getItem("c-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Inter+Tight:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body id="top">
+<div id="bar" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<a class="brand" href="index.html" aria-label="C course home"><span class="mk">C</span><span class="bt"><b>Problem Solving</b><span>26CSE1002J</span></span></a>
+<nav aria-label="Course units">
+<a href="unit1.html" aria-current="page"><i>1</i> <span>Types</span></a>
+<a href="unit2.html"><i>2</i> <span>Functions</span></a>
+<a href="unit3.html"><i>3</i> <span>Arrays</span></a>
+<a href="unit4.html"><i>4</i> <span>Loops</span></a>
+<a href="unit5.html"><i>5</i> <span>Structs</span></a>
+</nav>
+<button class="tbtn" data-theme-btn aria-pressed="false" aria-label="Switch between day and night theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic-moon" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><g class="ic-sun" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></g></svg><span class="tt">Night</span></button>
+</header>
+<section class="uhero wrap">
+<a class="crumb" href="index.html">← Course map</a>
+<p class="kick" style="margin-top:16px"><b>[01]</b> Chapter 1 of 05 / 12 sessions</p>
+<h1>Types, Expressions &amp; Decisions</h1>
+<p class="lead">Start at zero: what a C program is made of, how values are stored, and how a program decides what to do next. Every later unit assumes these twelve sessions.</p>
+<div class="umeta"><div><b>Unit</b><span>I</span></div><div><b>Sessions</b><span>S1–S12</span></div><div><b>Assessment</b><span>CLA-1</span></div><div><b>Assumed knowledge</b><span>None</span></div></div>
+</section>
+<div class="frame">
+<nav class="rail" aria-label="Sessions in this unit"><p class="rl"><span>Sessions</span><span>12</span></p><ol><li><a href="#u1s1"><b>S1</b><span>Source to program</span></a></li><li><a href="#u1s2"><b>S2</b><span>Types & sizes</span></a></li><li><a href="#u1s3"><b>S3</b><span>Casts & division</span></a></li><li><a href="#u1s4"><b>S4</b><span>scanf</span></a></li><li><a href="#u1s5"><b>S5</b><span>Operators</span></a></li><li><a href="#u1s6"><b>S6</b><span>Logic</span></a></li><li><a href="#u1s7"><b>S7</b><span>if / else</span></a></li><li><a href="#u1s8"><b>S8</b><span>switch</span></a></li><li><a href="#u1s9"><b>S9</b><span>printf formats</span></a></li><li><a href="#u1s10"><b>S10</b><span>Debugging</span></a></li><li><a href="#u1s11"><b>S11</b><span>Worked report</span></a></li><li><a href="#u1s12"><b>S12</b><span>Review</span></a></li></ol><p class="rp"></p></nav>
+<main class="art" id="main">
+<p class="intro"><p>Twelve sessions, one per lesson-plan row. Each opens with the goal for that session, then notes, a program you can compile, its real output, and practice with folded answers. The programs were compiled with <code>gcc -std=c11 -Wall -Wextra</code>; if your output differs, check the compiler flags before assuming the note is wrong.</p></p>
+
+<article class="sess" id="u1s1" data-sid="u1s1" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S1</b> 50 min</p>
+<h2>From source file to running program</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Build, run and read your first C program — and know what the compiler is complaining about.</span></p>
+<p>C is small enough to learn the whole pipeline. A file ending in <code>.c</code> is text. The <b>preprocessor</b> handles lines beginning with <code>#</code>, the <b>compiler</b> turns your C into machine instructions, and the <b>linker</b> joins those instructions with the standard library so that <code>printf</code> actually exists. The result is an executable file.</p><h4 class="st">The smallest complete program <span>hello.c</span></h4><figure class="code"><div class="cap"><b>hello.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-fn">printf</span>(<span class="tok-str">"Hello, world!\n"</span>);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"This is C, not C++.\n"</span>);
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>Hello, world!
+This is C, not C++.</pre></div><h4 class="st">What each part is doing</h4><ul><li><code>#include &lt;stdio.h&gt;</code> copies in the declarations for input and output. Without it the compiler does not know what <code>printf</code> means.</li><li><code>int main(void)</code> is where execution begins. The <code>int</code> is the value returned to the operating system; <code>void</code> means “takes no arguments”.</li><li>Every statement ends in a semicolon. Braces group statements into one block.</li><li><code>return 0;</code> reports success. A non-zero value reports a failure, which matters when scripts run your program.</li></ul><div class="call key"><b class="lab">Compile and run</b><p>From a terminal in the folder containing the file:</p><p><code>gcc -std=c11 -Wall -Wextra hello.c -o hello</code><br><code>./hello</code> &nbsp;(Windows: <code>hello.exe</code>)</p><p><code>-Wall -Wextra</code> turn on warnings. Treat a warning as a question you have not answered yet, not as decoration.</p></div><div class="call pit"><b class="lab">The first three errors</b><p><b>Missing semicolon</b> — the compiler points at the <em>next</em> line, because that is where the statement stopped making sense. <b>Smart quotes</b> — <code>“Hello”</code> is not <code>"Hello"</code>; retype quotes in a plain editor. <b>Wrong name</b> — C is case-sensitive: <code>Printf</code> and <code>printf</code> are different identifiers.</p></div><p>Read compiler errors from the <em>first</em> one downwards. Later errors are often consequences of the first, and fixing one can remove five lines of red text.</p><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>What is the difference between a compiler error and a warning?<details class="qa"><summary>Answer</summary><div><p>An error prevents an executable from being produced. A warning means the program can be built but something looks suspicious — an unused variable, a comparison that is always true, a missing <code>return</code>. Warnings are where real bugs hide.</p></div></details></li><li>Predict the output: <code>printf("a\nb\n");</code><details class="qa"><summary>Answer</summary><div><p>Two lines: <code>a</code> then <code>b</code>. <code>\n</code> is one character — the newline — written as an escape sequence inside the string.</p></div></details></li><li>Why does <code>main</code> return <code>int</code> rather than <code>void</code>?<details class="qa"><summary>Answer</summary><div><p>So the program can tell the operating system whether it succeeded. <code>return 0;</code> means success; any non-zero value means failure. The C standard requires <code>int main</code>.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u1s2" data-sid="u1s2" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S2</b> 50 min</p>
+<h2>Variables, types and sizes</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Choose the right type, print it with the matching specifier, and know why <code>sizeof</code> exists.</span></p>
+<p>A variable is a named box in memory. Its <b>type</b> decides how many bytes the box occupies and how those bytes are interpreted. The same eight bytes can be a <code>double</code>, two <code>int</code>s, or eight <code>char</code>s; the type is the contract that tells the machine which reading to use.</p><div class="tw"><table class=""><caption>The four types you will use this week</caption><thead><tr><th>Type</th><th>Typical size</th><th><code>printf</code></th><th>Stores</th></tr></thead><tbody><tr><td><code>int</code></td><td>4 bytes</td><td><code>%d</code></td><td>whole numbers, about ±2.1 billion</td></tr><tr><td><code>char</code></td><td>1 byte</td><td><code>%c</code></td><td>one character, or a small integer</td></tr><tr><td><code>float</code></td><td>4 bytes</td><td><code>%f</code></td><td>decimals to about 6 significant digits</td></tr><tr><td><code>double</code></td><td>8 bytes</td><td><code>%lf</code> in scanf; <code>%f</code> in printf</td><td>decimals to about 15 digits</td></tr></tbody></table></div><h4 class="st">Declare, assign, print</h4><figure class="code"><div class="cap"><b>types.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">int</span>    marks  = <span class="tok-num">87</span>;
+    <span class="tok-ty">char</span>   grade  = <span class="tok-str">'A'</span>;
+    <span class="tok-ty">float</span>  cgpa   = <span class="tok-num">8.65f</span>;
+    <span class="tok-ty">double</span> exact  = <span class="tok-num">8.654321</span>;
+    <span class="tok-fn">printf</span>(<span class="tok-str">"marks = %d\n"</span>, marks);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"grade = %c\n"</span>, grade);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"cgpa  = %.2f\n"</span>, cgpa);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"exact = %.4f\n"</span>, exact);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"sizes: int %zu, char %zu, float %zu, double %zu\n"</span>,
+           <span class="tok-kw">sizeof</span>(<span class="tok-ty">int</span>), <span class="tok-kw">sizeof</span>(<span class="tok-ty">char</span>), <span class="tok-kw">sizeof</span>(<span class="tok-ty">float</span>), <span class="tok-kw">sizeof</span>(<span class="tok-ty">double</span>));
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>marks = 87
+grade = A
+cgpa  = 8.65
+exact = 8.6543
+sizes: int 4, char 1, float 4, double 8</pre></div><p>The sizes above are typical, not guaranteed. C only promises that <code>char</code> is one byte, that <code>short</code> is no wider than <code>int</code>, and that <code>long</code> is no narrower. <code>sizeof</code> answers the question on the machine in front of you, which is why the program prints it instead of trusting a table.</p><div class="call note"><b class="lab">char is a small integer</b><p><code>'A'</code> is character <em>constant</em> syntax for the value 65 in ASCII. <code>printf("%d", 'A')</code> prints <code>65</code>, and <code>'a' - 'A'</code> is 32. This is why character arithmetic works at all — but never assume a letter's code without checking the character set.</p></div><div class="call pit"><b class="lab">float does not hold 0.1 exactly</b><p>Binary floating point cannot represent most decimal fractions exactly. <code>0.1f + 0.2f</code> is not exactly <code>0.3f</code>, so never test two floats with <code>==</code>. Compare the absolute difference against a small tolerance instead. Money is usually stored in paise/cents as integers for the same reason.</p></div><h4 class="st">Ranges matter more than sizes</h4><p>A 32-bit signed <code>int</code> runs from −2,147,483,648 to 2,147,483,647. Add one to the maximum and the result is <b>undefined behaviour</b>, not a tidy wrap to the minimum. If a value can exceed the range, choose <code>long long</code> or <code>double</code> before the program is written, not after it fails.</p><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>Which format specifier prints a <code>double</code> in <code>printf</code>?<details class="qa"><summary>Answer</summary><div><p><code>%f</code> (or <code>%lf</code>, which is also accepted in <code>printf</code>). Inside <code>scanf</code>, however, <code>double</code> <em>requires</em> <code>%lf</code>; using <code>%f</code> there is a serious mismatch.</p></div></details></li><li>What does <code>sizeof(char)</code> always equal?<details class="qa"><summary>Answer</summary><div><p>1. The C standard defines a byte as the size of a <code>char</code>, so this is true on every platform even if a byte is not eight bits.</p></div></details></li><li>Declare a variable for a student's roll number and one for their percentage, with sensible types.<details class="qa"><summary>Answer</summary><div><p><code>int roll;</code> and <code>double percent;</code> — percentages have decimals and <code>double</code> avoids the precision surprises of <code>float</code>.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u1s3" data-sid="u1s3" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S3</b> 50 min</p>
+<h2>Constants, casts and integer division</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Control conversions deliberately: constants, integer division, modulo and casts.</span></p>
+<p>C converts between types far more eagerly than beginners expect. Some conversions are safe, some silently throw away the fractional part, and one or two are undefined. This session is about knowing which is which <em>before</em> the answer comes out wrong.</p><h4 class="st">Constants: two ways</h4><figure class="code"><div class="cap"><b>constants.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-pp">#define PASS_MARK 40          /* preprocessor substitution */</span>
+<span class="tok-kw">const</span> <span class="tok-ty">double</span> PI = <span class="tok-num">3.14159265</span>; <span class="tok-cm">/* a real, typed object */</span>
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">int</span> marks = <span class="tok-num">38</span>;
+    <span class="tok-fn">printf</span>(<span class="tok-str">"pass mark = %d\n"</span>, PASS_MARK);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"circumference of r=2: %.4f\n"</span>, <span class="tok-num">2</span> * PI * <span class="tok-num">2</span>);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"student %s\n"</span>, marks &gt;= PASS_MARK ? <span class="tok-str">"passed"</span> : <span class="tok-str">"failed"</span>);
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="call note"><b class="lab">#define versus const</b><p><code>#define</code> is text replacement before the compiler sees the code: no type, no scope, no debugger symbol. <code>const</code> creates a real variable the compiler can type-check. Prefer <code>const</code> in modern C; use <code>#define</code> for conditional compilation and include guards.</p></div><h4 class="st">Integer division is the classic trap</h4><p>When both operands of <code>/</code> are integers, C performs integer division and discards the remainder. The discarded part is not rounded — it is thrown away. <code>%</code> gives you the remainder, and it only works on integers.</p><figure class="code"><div class="cap"><b>div.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">int</span> a = <span class="tok-num">17</span>, b = <span class="tok-num">5</span>;
+    <span class="tok-ty">int</span> total = <span class="tok-num">70</span> + <span class="tok-num">81</span> + <span class="tok-num">76</span>;
+
+    <span class="tok-fn">printf</span>(<span class="tok-str">"%d / %d = %d\n"</span>, a, b, a / b);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"%d %% %d = %d\n"</span>, a, b, a % b);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"cast: %.2f\n"</span>, (<span class="tok-ty">double</span>)a / b);
+
+    <span class="tok-ty">double</span> bad  = total / <span class="tok-num">3</span>;     <span class="tok-cm">/* int division happens first */</span>
+    <span class="tok-ty">double</span> good = total / <span class="tok-num">3.0</span>;   <span class="tok-cm">/* 3.0 forces double division */</span>
+    <span class="tok-fn">printf</span>(<span class="tok-str">"bad = %.2f, good = %.2f\n"</span>, bad, good);
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>17 / 5 = 3
+17 % 5 = 2
+cast: 3.40
+bad = 75.00, good = 75.67</pre></div><div class="trace"><table><caption>Why <code>bad</code> is 75.00 and <code>good</code> is 75.67</caption><thead><tr><th>Expression</th><th>Step 1</th><th>Step 2</th><th>Value</th></tr></thead><tbody><tr><td><code>total / 3</code></td><td>int / int</td><td>227 / 3 → 75</td><td>75, then stored as 75.0</td></tr><tr><td><code>total / 3.0</code></td><td>int / double</td><td>227.0 / 3 → 75.666…</td><td>75.67 after rounding by printf</td></tr><tr><td><code>(double)a / b</code></td><td>cast first</td><td>17.0 / 5</td><td>3.40</td></tr><tr><td><code>(double)(a / b)</code></td><td>divide first</td><td>17 / 5 → 3</td><td>3.00 — too late</td></tr></tbody></table></div><div class="call pit"><b class="lab">Casting the wrong side of the division</b><p><code>(double)(a / b)</code> casts the <em>result</em>. By then the fraction is already gone. Cast one <em>operand</em>: <code>(double)a / b</code>.</p></div><h4 class="st">The conversion rules in one paragraph</h4><p>In a mixed expression, the narrower type is promoted to the wider one before the operation: <code>char</code> and <code>short</code> to <code>int</code>, then <code>int</code> → <code>unsigned</code> → <code>long</code> → <code>float</code> → <code>double</code>. Assignment converts the right side to the left side's type, which is where a <code>double</code> quietly loses its fraction on the way into an <code>int</code>. Turn on <code>-Wconversion</code> if you want the compiler to point these out.</p><div class="practice"><div class="ph"><h4>Check yourself</h4><span>4 questions</span></div><ol><li>What is <code>7 / 2</code>, and what is <code>7 % 2</code>?<details class="qa"><summary>Answer</summary><div><p><code>3</code> and <code>1</code>. Integer division truncates toward zero; the remainder is what is left over.</p></div></details></li><li>What does <code>printf("%d", (int)3.99);</code> print?<details class="qa"><summary>Answer</summary><div><p><code>3</code>. A cast to <code>int</code> truncates toward zero — it does not round. Use <code>round()</code> from <code>&lt;math.h&gt;</code> if you want 4.</p></div></details></li><li>Evaluate <code>5 + 2 * 3 % 4</code>.<details class="qa"><summary>Answer</summary><div><p><code>2 * 3 = 6</code>, <code>6 % 4 = 2</code>, <code>5 + 2 = 7</code>. Multiplication, division and remainder share a precedence level and associate left to right.</p></div></details></li><li>Why is <code>-7 % 2</code> not always 1?<details class="qa"><summary>Answer</summary><div><p>Since C99 the result of <code>%</code> takes the sign of the dividend, so <code>-7 % 2</code> is <code>-1</code>. If you need a non-negative remainder, add the modulus and take the remainder again: <code>((x % m) + m) % m</code>.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u1s4" data-sid="u1s4" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S4</b> 50 min</p>
+<h2>Reading input with scanf</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Read numbers and characters safely, and check that the input actually arrived.</span></p>
+<p><code>scanf</code> reads text from the keyboard and converts it according to a format string. It needs to know <em>where</em> to put the result, so every ordinary argument is an <b>address</b> — which is why you write <code>&amp;n</code>, not <code>n</code>.</p><figure class="code"><div class="cap"><b>scan.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">int</span> a, b, sum;
+    <span class="tok-fn">printf</span>(<span class="tok-str">"Two integers: "</span>);
+    <span class="tok-kw">if</span> (<span class="tok-fn">scanf</span>(<span class="tok-str">"%d %d"</span>, &amp;a, &amp;b) != <span class="tok-num">2</span>) {
+        <span class="tok-fn">printf</span>(<span class="tok-str">"bad input\n"</span>);
+        <span class="tok-kw">return</span> <span class="tok-num">1</span>;
+    }
+    sum = a + b;
+    <span class="tok-fn">printf</span>(<span class="tok-str">"%d + %d = %d\n"</span>, a, b, sum);
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>Two integers: 14 28
+14 + 28 = 42</pre></div><p><code>scanf</code> returns the number of items it successfully converted. Checking that count is the difference between a program that reports bad input and one that adds whatever happened to be in memory.</p><div class="tw"><table class=""><caption>The specifiers you need now</caption><thead><tr><th>You are reading</th><th>Specifier</th><th>Pass</th><th>Note</th></tr></thead><tbody><tr><td><code>int</code></td><td><code>%d</code></td><td><code>&amp;n</code></td><td>skips leading whitespace</td></tr><tr><td><code>long long</code></td><td><code>%lld</code></td><td><code>&amp;n</code></td><td>use when values exceed int</td></tr><tr><td><code>float</code></td><td><code>%f</code></td><td><code>&amp;x</code></td><td>yes, <code>%f</code> for float</td></tr><tr><td><code>double</code></td><td><code>%lf</code></td><td><code>&amp;x</code></td><td>the <code>l</code> is required here</td></tr><tr><td><code>char</code></td><td><code>%c</code></td><td><code>&amp;c</code></td><td>does <b>not</b> skip whitespace</td></tr><tr><td>word (no spaces)</td><td><code>%s</code></td><td><code>arr</code></td><td>array decays to an address</td></tr><tr><td>whole line</td><td><code>%[^\n]</code></td><td><code>arr</code></td><td>fragile; prefer <code>fgets</code> in Unit 3</td></tr></tbody></table></div><div class="call pit"><b class="lab">The newline left behind by %c</b><p>If you read a number and then a character, the newline you pressed after the number is still waiting. <code>%c</code> happily reads it, so your program appears to skip the question. Put a space before the specifier — <code>scanf(" %c", &amp;c)</code> — which tells <code>scanf</code> to skip leading whitespace.</p></div><div class="call key"><b class="lab">Always check the return value</b><p><code>if (scanf("%d", &amp;n) != 1) { /* handle */ }</code>. If the user types letters, <code>n</code> keeps its old value and the failure is silent otherwise. A checked input is the first habit that separates a reliable program from a demo.</p></div><p>Do not put text inside the format string expecting it to be printed: <code>scanf("Enter n: %d", &amp;n)</code> tries to match the literal word “Enter” in the input. Print prompts with <code>printf</code>, read with <code>scanf</code>.</p><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>Why does <code>scanf("%d", n)</code> crash?<details class="qa"><summary>Answer</summary><div><p>It passes the <em>value</em> of <code>n</code> where <code>scanf</code> expects an address. It then writes the number to whatever address that value happens to be. Pass <code>&amp;n</code>.</p></div></details></li><li>What does this print? <code>int n = 7; scanf("%d", &amp;n);</code> with input <code>abc</code><details class="qa"><summary>Answer</summary><div><p>Nothing by itself — but <code>n</code> stays 7 and the <code>scanf</code> call returns 0. Without checking the return value the program continues with stale data.</p></div></details></li><li>Read a full name with spaces. Why is <code>%s</code> wrong?<details class="qa"><summary>Answer</summary><div><p><code>%s</code> stops at the first whitespace, so “Ada Lovelace” becomes “Ada” and “Lovelace” is left in the input buffer. Use <code>fgets(name, sizeof name, stdin)</code> (Unit 3) or a scanset such as <code>%[^\n]</code>.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u1s5" data-sid="u1s5" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S5</b> 50 min</p>
+<h2>Operators, precedence and increments</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Evaluate expressions in the order C actually uses, and avoid the increment traps.</span></p>
+<p>An expression is a recipe; precedence decides the order of steps. C has about fifteen precedence levels, but five cover almost everything you will write this semester. When in doubt, add parentheses: they cost nothing and remove the argument.</p><div class="tw"><table class=""><caption>Precedence, highest first</caption><thead><tr><th>Level</th><th>Operators</th><th>Associativity</th><th>Example</th></tr></thead><tbody><tr><td>1</td><td><code>()</code></td><td>left to right</td><td><code>(2 + 3) * 4</code></td></tr><tr><td>2</td><td><code>++</code> <code>--</code> <code>!</code> unary <code>-</code></td><td>right to left</td><td><code>-x</code>, <code>++i</code></td></tr><tr><td>3</td><td><code>*</code> <code>/</code> <code>%</code></td><td>left to right</td><td><code>a * b / c</code></td></tr><tr><td>4</td><td><code>+</code> <code>-</code></td><td>left to right</td><td><code>a - b + c</code></td></tr><tr><td>5</td><td><code>&lt;</code> <code>&lt;=</code> <code>&gt;</code> <code>&gt;=</code></td><td>left to right</td><td><code>a &lt; b</code></td></tr><tr><td>6</td><td><code>==</code> <code>!=</code></td><td>left to right</td><td><code>a == b</code></td></tr><tr><td>7</td><td><code>&amp;&amp;</code> then <code>||</code></td><td>left to right</td><td><code>a &amp;&amp; b || c</code></td></tr><tr><td>8</td><td><code>=</code> <code>+=</code> …</td><td>right to left</td><td><code>a = b = 0</code></td></tr></tbody></table></div><figure class="code"><div class="cap"><b>ops.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">int</span> a = <span class="tok-num">5</span>, b;
+
+    b = a++;                 <span class="tok-cm">/* use 5, then a becomes 6 */</span>
+    <span class="tok-fn">printf</span>(<span class="tok-str">"b = a++ : a=%d b=%d\n"</span>, a, b);
+
+    a = <span class="tok-num">5</span>;
+    b = ++a;                 <span class="tok-cm">/* a becomes 6, then use 6 */</span>
+    <span class="tok-fn">printf</span>(<span class="tok-str">"b = ++a : a=%d b=%d\n"</span>, a, b);
+
+    <span class="tok-fn">printf</span>(<span class="tok-str">"precedence: %d %d %d\n"</span>, <span class="tok-num">2</span> + <span class="tok-num">3</span> * <span class="tok-num">4</span>, (<span class="tok-num">2</span> + <span class="tok-num">3</span>) * <span class="tok-num">4</span>, <span class="tok-num">20</span> / <span class="tok-num">3</span> % <span class="tok-num">4</span>);
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>b = a++ : a=6 b=5
+b = ++a : a=6 b=6
+precedence: 14 20 2</pre></div><h4 class="st">Reading an expression step by step</h4><p>Take <code>2 + 3 * 4 - 10 / 2</code>. Do not evaluate left to right; find the highest level first.</p><div class="trace"><table><caption>Expression trace</caption><thead><tr><th>Step</th><th>Operation</th><th>Becomes</th></tr></thead><tbody><tr><td>start</td><td>—</td><td>2 + 3 * 4 - 10 / 2</td></tr><tr><td>multiplication</td><td>3 * 4 = 12</td><td>2 + 12 - 10 / 2</td></tr><tr><td>division</td><td>10 / 2 = 5</td><td>2 + 12 - 5</td></tr><tr><td>addition</td><td>2 + 12 = 14</td><td>14 - 5</td></tr><tr><td>subtraction</td><td>14 - 5</td><td>9</td></tr></tbody></table></div><div class="call pit"><b class="lab">Undefined behaviour is not “whatever my compiler did”</b><p><code>i = i++ + 1;</code> modifies <code>i</code> twice without a sequence point. The standard does not define the result, and optimisation levels may disagree. Likewise signed integer overflow is undefined. Write one change per statement.</p></div><p>Compound assignment is shorthand, not a different operation: <code>x += 3</code> means <code>x = x + 3</code>. It evaluates the left side once, which matters when the left side is an array element.</p><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>After <code>int i = 3; int j = i++;</code>, what are <code>i</code> and <code>j</code>?<details class="qa"><summary>Answer</summary><div><p><code>i</code> is 4 and <code>j</code> is 3. Postfix <code>++</code> yields the old value, then increments.</p></div></details></li><li>What is <code>10 - 4 - 3</code>, and why is it not 9?<details class="qa"><summary>Answer</summary><div><p>It is 3. Subtraction associates left to right: <code>(10 - 4) - 3</code>. If you wanted 9 you would write <code>10 - (4 - 3)</code>.</p></div></details></li><li>Rewrite <code>x = x * (y + 1)</code> using a compound assignment.<details class="qa"><summary>Answer</summary><div><p><code>x *= y + 1;</code>. The right side is evaluated first, so the parentheses are unnecessary — but keeping them is harmless and clearer.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u1s6" data-sid="u1s6" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S6</b> 50 min</p>
+<h2>Relational and logical expressions</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Build correct conditions, use short-circuit evaluation, and stop writing always-true comparisons.</span></p>
+<p>A condition in C is just an integer. Zero is false; every non-zero value is true. Relational operators produce exactly <code>1</code> or <code>0</code>, which is why they can be printed and stored.</p><div class="tw"><table class=""><caption>The three logical operators</caption><thead><tr><th>Expression</th><th>Result</th><th>When</th></tr></thead><tbody><tr><td><code>a &amp;&amp; b</code></td><td>1 only if both are non-zero</td><td>b is not evaluated if a is 0</td></tr><tr><td><code>a || b</code></td><td>1 if at least one is non-zero</td><td>b is not evaluated if a is non-zero</td></tr><tr><td><code>!a</code></td><td>1 if a is 0, otherwise 0</td><td>always evaluated</td></tr></tbody></table></div><figure class="code"><div class="cap"><b>logic.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">int</span> age = <span class="tok-num">20</span>, has_id = <span class="tok-num">1</span>;
+    <span class="tok-ty">int</span> marks = <span class="tok-num">55</span>;
+
+    <span class="tok-kw">if</span> (age &gt;= <span class="tok-num">18</span> &amp;&amp; has_id) <span class="tok-fn">printf</span>(<span class="tok-str">"entry allowed\n"</span>);
+    <span class="tok-kw">if</span> (marks &lt; <span class="tok-num">40</span> || marks &gt; <span class="tok-num">90</span>) <span class="tok-fn">printf</span>(<span class="tok-str">"needs review\n"</span>);
+    <span class="tok-kw">else</span> <span class="tok-fn">printf</span>(<span class="tok-str">"ordinary range\n"</span>);
+
+    <span class="tok-fn">printf</span>(<span class="tok-str">"!has_id = %d\n"</span>, !has_id);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"0 &lt; 5 &lt; 10 = %d\n"</span>, <span class="tok-num">0</span> &lt; <span class="tok-num">5</span> &lt; <span class="tok-num">10</span>);   <span class="tok-cm">/* misleading! */</span>
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>entry allowed
+ordinary range
+!has_id = 0
+0 &lt; 5 &lt; 10 = 1</pre></div><h4 class="st">Short-circuit evaluation is a feature</h4><p>In <code>p != NULL &amp;&amp; *p == 0</code>, the second test only runs when the pointer is valid. Reverse the order and the program dereferences <code>NULL</code>. The same rule lets you write <code>i &lt; n &amp;&amp; a[i] == key</code> without reading past the end of the array — a pattern Unit 3 uses constantly.</p><div class="call pit"><b class="lab">The comparison that is always true</b><p><code>if (0 &lt; x &lt; 10)</code> is not a range test. It means <code>(0 &lt; x) &lt; 10</code>: the first comparison gives 0 or 1, and both are less than 10. Write <code>if (x &gt; 0 &amp;&amp; x &lt; 10)</code>.</p></div><div class="call note"><b class="lab">Do not compare booleans to true</b><p>In C, <code>if (flag == 1)</code> breaks the moment a function returns 2 as “true”. Write <code>if (flag)</code> for truth and <code>if (!flag)</code> for falsity. Keep explicit comparisons for numbers where the value matters.</p></div><p>Operator precedence puts <code>&amp;&amp;</code> above <code>||</code>, and both below comparisons. So <code>a == 1 || b == 2 &amp;&amp; c == 3</code> means <code>a == 1 || (b == 2 &amp;&amp; c == 3)</code>. If you mean “either a or b, and c”, write the parentheses.</p><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>What is the value of <code>!5</code>?<details class="qa"><summary>Answer</summary><div><p><code>0</code>. <code>!</code> turns any non-zero value into 0, and 0 into 1.</p></div></details></li><li>Rewrite <code>if (x &gt;= 1 &amp;&amp; x &lt;= 100)</code> without <code>&amp;&amp;</code>.<details class="qa"><summary>Answer</summary><div><p>You cannot express a range test with two comparisons chained; <code>1 &lt;= x &lt;= 100</code> is wrong. Keeping <code>&amp;&amp;</code> is the correct answer. A single expression such as <code>(unsigned)(x - 1) &lt; 100u</code> works but is a trick, not a readability improvement.</p></div></details></li><li>Given <code>int n = 0;</code>, what does <code>n &amp;&amp; printf("hi")</code> do?<details class="qa"><summary>Answer</summary><div><p>Nothing. <code>n</code> is 0 (false), so short-circuit evaluation skips the right side entirely and <code>printf</code> never runs.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u1s7" data-sid="u1s7" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S7</b> 50 min</p>
+<h2>if, else if and else</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Choose between alternatives with a correct, ordered ladder of conditions.</span></p>
+<p><code>if</code> chooses whether a block runs. <code>else</code> gives the alternative. An <code>else if</code> ladder tests conditions in order and stops at the first true one — so the order of the tests <em>is</em> the logic.</p><figure class="code"><div class="cap"><b>grade.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">int</span> marks;
+    <span class="tok-fn">printf</span>(<span class="tok-str">"Marks (0-100): "</span>);
+    <span class="tok-kw">if</span> (<span class="tok-fn">scanf</span>(<span class="tok-str">"%d"</span>, &amp;marks) != <span class="tok-num">1</span>) <span class="tok-kw">return</span> <span class="tok-num">1</span>;
+
+    <span class="tok-kw">if</span> (marks &lt; <span class="tok-num">0</span> || marks &gt; <span class="tok-num">100</span>) {
+        <span class="tok-fn">printf</span>(<span class="tok-str">"Invalid marks\n"</span>);
+    } <span class="tok-kw">else</span> <span class="tok-kw">if</span> (marks &gt;= <span class="tok-num">90</span>) {
+        <span class="tok-fn">printf</span>(<span class="tok-str">"Grade A\n"</span>);
+    } <span class="tok-kw">else</span> <span class="tok-kw">if</span> (marks &gt;= <span class="tok-num">75</span>) {
+        <span class="tok-fn">printf</span>(<span class="tok-str">"Grade B\n"</span>);
+    } <span class="tok-kw">else</span> <span class="tok-kw">if</span> (marks &gt;= <span class="tok-num">60</span>) {
+        <span class="tok-fn">printf</span>(<span class="tok-str">"Grade C\n"</span>);
+    } <span class="tok-kw">else</span> <span class="tok-kw">if</span> (marks &gt;= <span class="tok-num">40</span>) {
+        <span class="tok-fn">printf</span>(<span class="tok-str">"Grade D\n"</span>);
+    } <span class="tok-kw">else</span> {
+        <span class="tok-fn">printf</span>(<span class="tok-str">"Grade F\n"</span>);
+    }
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>Marks (0-100): 87
+Grade B</pre></div><p>Notice that the later tests do not need an upper bound. When the program reaches <code>marks &gt;= 75</code>, the earlier test already established that <code>marks &lt; 90</code>. Writing <code>marks &gt;= 75 &amp;&amp; marks &lt; 90</code> is not wrong, just redundant — and redundancy is where contradictions creep in.</p><div class="trace"><table><caption>The ladder for three different inputs</caption><thead><tr><th>Input</th><th>First true test</th><th>Printed</th></tr></thead><tbody><tr><td>95</td><td><code>marks &gt;= 90</code></td><td>Grade A</td></tr><tr><td>87</td><td><code>marks &gt;= 75</code></td><td>Grade B</td></tr><tr><td>40</td><td><code>marks &gt;= 40</code></td><td>Grade D</td></tr><tr><td>39</td><td>none — final else</td><td>Grade F</td></tr><tr><td>120</td><td><code>marks &gt; 100</code></td><td>Invalid marks</td></tr></tbody></table></div><h4 class="st">Blocks, nesting and the dangling else</h4><p>Braces are optional for a single statement, which is exactly why you should almost always write them. An <code>else</code> binds to the nearest unmatched <code>if</code>, regardless of indentation:</p><figure class="code"><div class="cap"><b>dangling.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-kw">if</span> (a &gt; <span class="tok-num">0</span>)
+    <span class="tok-kw">if</span> (b &gt; <span class="tok-num">0</span>)
+        <span class="tok-fn">printf</span>(<span class="tok-str">"both positive\n"</span>);
+<span class="tok-kw">else</span>
+    <span class="tok-fn">printf</span>(<span class="tok-str">"this belongs to the inner if\n"</span>);</code></pre></figure><p>The <code>else</code> belongs to <code>if (b &gt; 0)</code>. If that surprises you, the indentation lied. Braces make the structure explicit.</p><div class="call pit"><b class="lab">Two bugs that cost the most marks</b><p><code>if (x = 0)</code> assigns zero and then tests false; the condition is never true and the compiler may only warn. Use <code>==</code>. And <code>if (x &gt; 5);</code> ends the <code>if</code> at the semicolon, so the next block runs unconditionally.</p></div><div class="call key"><b class="lab">How to answer a “write a program to grade marks” question</b><p>(1) Read and validate the input. (2) State the boundaries in descending order. (3) Use <code>else if</code> so exactly one branch runs. (4) Print one clear line per case. (5) Test the boundary values themselves: 90, 89, 75, 40, 39, −1, 101.</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>4 questions</span></div><ol><li>What prints for <code>marks = 75</code> in the ladder above?<details class="qa"><summary>Answer</summary><div><p><code>Grade B</code>. The test is <code>&gt;= 75</code>, so 75 satisfies it; 90 was already false.</p></div></details></li><li>Why is <code>if (marks &gt;= 75 &amp;&amp; marks &lt; 90)</code> unnecessary in an else-if ladder?<details class="qa"><summary>Answer</summary><div><p>Because reaching that branch already proves <code>marks &lt; 90</code>. The previous condition failed. Adding the upper bound repeats knowledge and can introduce a gap if you mistype one of the numbers.</p></div></details></li><li>Fix: <code>if (n % 2 = 0) printf("even");</code><details class="qa"><summary>Answer</summary><div><p><code>if (n % 2 == 0) printf("even");</code> — a comparison, not an assignment.</p></div></details></li><li>Does <code>else</code> in the dangling example belong to the outer or inner <code>if</code>?<details class="qa"><summary>Answer</summary><div><p>The inner one. <code>else</code> binds to the nearest preceding unmatched <code>if</code>. Braces would make that obvious.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u1s8" data-sid="u1s8" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S8</b> 50 min</p>
+<h2>switch and the conditional operator</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Use switch for menus and characters — and know when an if chain is the honest choice.</span></p>
+<p><code>switch</code> selects one of several labelled branches based on an integer or character value. It is not a general replacement for <code>if</code>: the test must be an integer type, and the labels must be compile-time constants.</p><figure class="code"><div class="cap"><b>switch.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">char</span> op;
+    <span class="tok-ty">double</span> a, b;
+
+    <span class="tok-fn">printf</span>(<span class="tok-str">"Expression (a op b): "</span>);
+    <span class="tok-kw">if</span> (<span class="tok-fn">scanf</span>(<span class="tok-str">"%lf %c %lf"</span>, &amp;a, &amp;op, &amp;b) != <span class="tok-num">3</span>) <span class="tok-kw">return</span> <span class="tok-num">1</span>;
+
+    <span class="tok-kw">switch</span> (op) {
+        <span class="tok-kw">case</span> <span class="tok-str">'+'</span>: <span class="tok-fn">printf</span>(<span class="tok-str">"%.2f\n"</span>, a + b); <span class="tok-kw">break</span>;
+        <span class="tok-kw">case</span> <span class="tok-str">'-'</span>: <span class="tok-fn">printf</span>(<span class="tok-str">"%.2f\n"</span>, a - b); <span class="tok-kw">break</span>;
+        <span class="tok-kw">case</span> <span class="tok-str">'*'</span>: <span class="tok-fn">printf</span>(<span class="tok-str">"%.2f\n"</span>, a * b); <span class="tok-kw">break</span>;
+        <span class="tok-kw">case</span> <span class="tok-str">'/'</span>:
+            <span class="tok-kw">if</span> (b == <span class="tok-num">0</span>) <span class="tok-fn">printf</span>(<span class="tok-str">"division by zero\n"</span>);
+            <span class="tok-kw">else</span> <span class="tok-fn">printf</span>(<span class="tok-str">"%.2f\n"</span>, a / b);
+            <span class="tok-kw">break</span>;
+        <span class="tok-kw">default</span>:
+            <span class="tok-fn">printf</span>(<span class="tok-str">"unknown operator\n"</span>);
+    }
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>Expression (a op b): 12.5 * 4
+50.00</pre></div><h4 class="st">break is not optional punctuation</h4><p>Without <code>break</code>, control falls through into the next case and keeps executing until a <code>break</code> or the end of the switch. Occasionally that is useful — grouping labels — but usually it is a bug.</p><figure class="code"><div class="cap"><b>fall.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-kw">switch</span> (grade) {
+    <span class="tok-kw">case</span> <span class="tok-str">'A'</span>:
+    <span class="tok-kw">case</span> <span class="tok-str">'B'</span>:                 <span class="tok-cm">/* A and B share this branch */</span>
+        <span class="tok-fn">printf</span>(<span class="tok-str">"distinction\n"</span>);
+        <span class="tok-kw">break</span>;
+    <span class="tok-kw">case</span> <span class="tok-str">'C'</span>:
+        <span class="tok-fn">printf</span>(<span class="tok-str">"pass\n"</span>);
+        <span class="tok-kw">break</span>;
+    <span class="tok-kw">default</span>:
+        <span class="tok-fn">printf</span>(<span class="tok-str">"re-exam\n"</span>);
+}</code></pre></figure><div class="tw"><table class=""><caption>What happens with and without break</caption><thead><tr><th><code>grade</code></th><th>Path</th><th>Printed</th></tr></thead><tbody><tr><td><code>'A'</code></td><td>A → B (shared) → break</td><td>distinction</td></tr><tr><td><code>'B'</code></td><td>B → break</td><td>distinction</td></tr><tr><td><code>'C'</code></td><td>C → break</td><td>pass</td></tr><tr><td><code>'D'</code></td><td>default</td><td>re-exam</td></tr></tbody></table></div><h4 class="st">The conditional operator</h4><p><code>condition ? a : b</code> is an expression, not a statement: it produces one of two values. Use it for short choices such as <code>printf("%s", n == 1 ? "item" : "items");</code>, not for nested decision trees that belong in an <code>if</code>.</p><div class="call pit"><b class="lab">What switch cannot do</b><p>No <code>case</code> ranges (<code>case 1..5</code> is not C), no floating-point labels, no string labels, and no duplicate values. For a range or a string comparison, use <code>if</code>/<code>else if</code> and <code>strcmp</code>.</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>What prints for <code>op = '-'</code> with <code>a = 10, b = 3</code>?<details class="qa"><summary>Answer</summary><div><p><code>7.00</code>. The <code>'-'</code> branch runs and <code>break</code> prevents fall-through.</p></div></details></li><li>Remove the <code>break</code> after <code>case '+'</code>. What changes?<details class="qa"><summary>Answer</summary><div><p>After printing the sum it falls into <code>'-'</code> and prints the difference as well, then breaks. One expression produces two lines — a classic fall-through bug.</p></div></details></li><li>Rewrite <code>if (n % 2 == 0) printf("even"); else printf("odd");</code> with <code>?</code>.<details class="qa"><summary>Answer</summary><div><p><code>printf("%s\n", n % 2 == 0 ? "even" : "odd");</code>. The operator chooses a value; <code>printf</code> prints it once.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u1s9" data-sid="u1s9" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S9</b> 50 min</p>
+<h2>Formatting output precisely</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Produce aligned tables and readable numbers with width, precision and flags.</span></p>
+<p><code>printf</code> is a small formatting language. A conversion specification has the shape <code>%[flags][width][.precision]type</code>, and each part answers a different question: how wide, how precise, which type, and how to pad.</p><figure class="code"><div class="cap"><b>fmt.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-fn">printf</span>(<span class="tok-str">"|%5d|%-5d|%05d|\n"</span>, <span class="tok-num">42</span>, <span class="tok-num">42</span>, <span class="tok-num">42</span>);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"|%8.3f|%-8.2f|%+.1f|\n"</span>, <span class="tok-num">3.14159</span>, <span class="tok-num">2.5</span>, <span class="tok-num">7.0</span>);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"|%8s|%-8s|\n"</span>, <span class="tok-str">"C"</span>, <span class="tok-str">"C"</span>);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"percent: %d%%\n"</span>, <span class="tok-num">90</span>);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"tab:\tend\n"</span>);
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>|   42|42   |00042|
+|   3.142|2.50    |+7.0|
+|       C|C       |
+percent: 90%
+tab:	end</pre></div><div class="tw"><table class=""><caption>The format language, piece by piece</caption><thead><tr><th>Piece</th><th>Meaning</th><th>Example</th><th>Result</th></tr></thead><tbody><tr><td><code>5</code></td><td>minimum width, right aligned</td><td><code>%5d</code></td><td><code>&nbsp;&nbsp;&nbsp;42</code></td></tr><tr><td><code>-</code></td><td>left align within width</td><td><code>%-5d</code></td><td><code>42&nbsp;&nbsp;&nbsp;</code></td></tr><tr><td><code>0</code></td><td>pad with zeros</td><td><code>%05d</code></td><td><code>00042</code></td></tr><tr><td><code>+</code></td><td>always show the sign</td><td><code>%+.1f</code></td><td><code>+7.0</code></td></tr><tr><td><code>.3</code></td><td>precision — decimals for floats</td><td><code>%.3f</code></td><td><code>3.142</code></td></tr><tr><td><code>8</code> + <code>.2</code></td><td>width 8, two decimals</td><td><code>%8.2f</code></td><td><code>&nbsp;&nbsp;&nbsp;2.50</code></td></tr><tr><td><code>%%</code></td><td>a literal percent</td><td><code>90%%</code></td><td><code>90%</code></td></tr></tbody></table></div><p>Width is a <em>minimum</em>, not a maximum. A number wider than the field simply takes the space it needs, which is why columns can drift out of alignment in a report. Precision on a string means “print at most this many characters”: <code>%.3s</code> prints the first three.</p><h4 class="st">Escape sequences</h4><p><code>\n</code> newline, <code>\t</code> tab, <code>\\</code> backslash, <code>\"</code> quote inside a string, <code>\'</code> quote inside a character constant. <code>\a</code> rings the terminal bell, which is fun exactly once.</p><div class="call pit"><b class="lab">A wrong specifier is undefined behaviour</b><p><code>printf("%d", 3.5)</code> does not “convert” the double; it reads the argument as an <code>int</code> and prints nonsense. <code>%s</code> with an integer is worse — it treats the number as an address. Match the specifier to the type, always.</p></div><div class="call note"><b class="lab">Money and alignment</b><p>Print currency with two decimals and a fixed width: <code>%9.2f</code>. If you are aligning a table, choose the width from the widest value you expect, not from the values on your screen during testing.</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>What does <code>printf("[%6.2f]", 2.5)</code> print?<details class="qa"><summary>Answer</summary><div><p><code>[&nbsp;&nbsp;2.50]</code> — width 6, two decimals, right aligned. The brackets show the padding.</p></div></details></li><li>How do you print a literal <code>%</code>?<details class="qa"><summary>Answer</summary><div><p><code>%%</code> inside the format string. A lone <code>%</code> starts a conversion and the following character is consumed as its type.</p></div></details></li><li>Why is <code>%d</code> wrong for <code>sizeof</code>?<details class="qa"><summary>Answer</summary><div><p><code>sizeof</code> produces <code>size_t</code>, an unsigned type that may be wider than <code>int</code>. Use <code>%zu</code>. Passing the wrong width is undefined behaviour, not a harmless warning.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u1s10" data-sid="u1s10" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S10</b> 50 min</p>
+<h2>Finding and fixing your first bugs</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Turn compiler messages and odd output into a short list of likely causes.</span></p>
+<p>Most beginner programs fail for a handful of recurring reasons. Recognising the symptom quickly is a skill worth practising deliberately; it is also worth marks in a practical exam where the clock is running.</p><div class="tw"><table class=""><caption>Symptom → likely cause</caption><thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody><tr><td>“expected ‘;’ before …”</td><td>missing semicolon on the previous line</td><td>look one line up</td></tr><tr><td>program prints nothing</td><td>output buffered and program crashed, or wrong branch</td><td>add <code>fflush(stdout)</code>; print inside branches</td></tr><tr><td>loops forever</td><td>counter never changes, or condition never becomes false</td><td>check the update expression</td></tr><tr><td>nonsense number</td><td>format specifier or uninitialised variable</td><td>match <code>%d</code>/<code>%f</code>; initialise</td></tr><tr><td>answer is 3 instead of 3.5</td><td>integer division</td><td>cast an operand to <code>double</code></td></tr><tr><td>condition never true</td><td><code>=</code> used instead of <code>==</code></td><td>compile with <code>-Wall</code></td></tr><tr><td>“Segmentation fault”</td><td>scanf missing <code>&amp;</code>, or invalid pointer</td><td>check addresses</td></tr></tbody></table></div><h4 class="st">A bug you can see</h4><figure class="code"><div class="cap"><b>buggy.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">int</span> marks = <span class="tok-num">0</span>, total = <span class="tok-num">0</span>;
+    <span class="tok-ty">double</span> average;
+
+    <span class="tok-fn">printf</span>(<span class="tok-str">"Enter marks (-1 to stop): "</span>);
+    <span class="tok-fn">scanf</span>(<span class="tok-str">"%d"</span>, &amp;marks);
+
+    <span class="tok-kw">while</span> (marks != -<span class="tok-num">1</span>) {
+        total = total + marks;
+        average = total / <span class="tok-num">3</span>;          <span class="tok-cm">/* wrong: int division and fixed count */</span>
+        <span class="tok-fn">printf</span>(<span class="tok-str">"running average = %.2f\n"</span>, average);
+        <span class="tok-fn">scanf</span>(<span class="tok-str">"%d"</span>, &amp;marks);          <span class="tok-cm">/* forgetting this loops forever */</span>
+    }
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><p>Three separate problems live in six lines: integer division, a divisor that should be a count rather than 3, and a loop whose update is easy to forget. Read the program as a machine: what changes each time around? If the answer is “nothing”, the loop cannot end.</p><div class="call key"><b class="lab">A five-minute debugging routine</b><p>(1) Read the first compiler error, not all of them. (2) Reproduce with the smallest input. (3) Print the suspect values immediately before the line that goes wrong. (4) Change one thing at a time. (5) When it works, remove the debug prints — or keep them behind a <code>#ifdef DEBUG</code>.</p></div><p>Compile with <code>-Wall -Wextra -Wconversion</code> while learning. A warning such as “suggest parentheses around assignment used as truth value” is the compiler telling you exactly which line to inspect.</p><div class="practice"><div class="ph"><h4>Find the bug</h4><span>3 programs</span></div><ol><li><code>int n; scanf("%d", n);</code> crashes.<details class="qa"><summary>Answer</summary><div><p>Missing <code>&amp;</code>: <code>scanf("%d", &amp;n)</code>. <code>scanf</code> needs the address of the box, not its current value.</p></div></details></li><li><code>if (x = 5) printf("five");</code> always prints.<details class="qa"><summary>Answer</summary><div><p>The assignment stores 5 and yields 5, which is true. Use <code>==</code>. The compiler warning is the clue.</p></div></details></li><li><code>for (i = 0; i &lt;= 10; i++);</code> then the body runs once.<details class="qa"><summary>Answer</summary><div><p>The semicolon after the <code>for</code> is the entire loop body. The block below runs once, after the loop finished. Remove the semicolon.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u1s11" data-sid="u1s11" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S11</b> 50 min</p>
+<h2>Worked example: a marks report</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Assemble input, validation, arithmetic, formatting and a decision into one small program.</span></p>
+<p>This is the unit in one program: read, validate, compute, format, decide. It is also the shape of a typical 10-mark practical question. Build it in stages rather than typing twenty lines and hoping.</p><figure class="code"><div class="cap"><b>report.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">int</span> m1, m2, m3, total;
+    <span class="tok-ty">double</span> avg;
+
+    <span class="tok-fn">printf</span>(<span class="tok-str">"Three marks: "</span>);
+    <span class="tok-kw">if</span> (<span class="tok-fn">scanf</span>(<span class="tok-str">"%d %d %d"</span>, &amp;m1, &amp;m2, &amp;m3) != <span class="tok-num">3</span>) <span class="tok-kw">return</span> <span class="tok-num">1</span>;
+    <span class="tok-kw">if</span> (m1 &lt; <span class="tok-num">0</span> || m1 &gt; <span class="tok-num">100</span> || m2 &lt; <span class="tok-num">0</span> || m2 &gt; <span class="tok-num">100</span> || m3 &lt; <span class="tok-num">0</span> || m3 &gt; <span class="tok-num">100</span>) {
+        <span class="tok-fn">printf</span>(<span class="tok-str">"marks must be 0-100\n"</span>);
+        <span class="tok-kw">return</span> <span class="tok-num">1</span>;
+    }
+
+    total = m1 + m2 + m3;
+    avg = total / <span class="tok-num">3.0</span>;
+
+    <span class="tok-fn">printf</span>(<span class="tok-str">"\n%-10s%7s%9s\n"</span>, <span class="tok-str">"Subject"</span>, <span class="tok-str">"Marks"</span>, <span class="tok-str">"Out of"</span>);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"%-10s%7d%9d\n"</span>, <span class="tok-str">"C"</span>, m1, <span class="tok-num">100</span>);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"%-10s%7d%9d\n"</span>, <span class="tok-str">"Maths"</span>, m2, <span class="tok-num">100</span>);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"%-10s%7d%9d\n"</span>, <span class="tok-str">"Physics"</span>, m3, <span class="tok-num">100</span>);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"%-10s%7d\n"</span>, <span class="tok-str">"Total"</span>, total);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"%-10s%7.2f\n"</span>, <span class="tok-str">"Average"</span>, avg);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"Result: %s\n"</span>, avg &gt;= <span class="tok-num">40</span> ? <span class="tok-str">"PASS"</span> : <span class="tok-str">"FAIL"</span>);
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>Three marks: 
+Subject     Marks   Out of
+C              70      100
+Maths          81      100
+Physics        76      100
+Total         227
+Average     75.67
+Result: PASS</pre></div><h4 class="st">Build order that survives an exam</h4><ol><li><b>Input</b> the three marks and compile with a fixed value first. Get one line printing before adding <code>scanf</code>.</li><li><b>Validate</b> — reject values outside 0–100 before computing. It is one condition and it prevents nonsense grades.</li><li><b>Compute</b> total and average. Use <code>3.0</code>, not <code>3</code>.</li><li><b>Print</b> the table with widths chosen once. Test with 0, 100 and an average that needs decimals.</li><li><b>Decide</b> the result last. One condition, one line.</li></ol><div class="tw"><table class=""><caption>Test cases worth running before you submit</caption><thead><tr><th>Input</th><th>Expected average</th><th>Why this case</th></tr></thead><tbody><tr><td>70 81 76</td><td>75.67</td><td>ordinary values, decimal average</td></tr><tr><td>40 40 40</td><td>40.00</td><td>exactly on the pass boundary</td></tr><tr><td>39 100 100</td><td>79.67</td><td>passes overall despite one low mark</td></tr><tr><td>0 0 0</td><td>0.00</td><td>lower boundary</td></tr><tr><td>100 100 100</td><td>100.00</td><td>upper boundary</td></tr><tr><td>101 50 50</td><td>rejected</td><td>validation branch</td></tr></tbody></table></div><div class="call key"><b class="lab">How to present it in an answer</b><p>Write the program, then add one sentence naming the validation rule and the boundary values you tested. Examiners reward evidence that you thought about 40 and 100, not just the happy path.</p></div><div class="practice"><div class="ph"><h4>Extend the program</h4><span>3 tasks</span></div><ol><li>Add a fourth subject without changing the report structure.<details class="qa"><summary>Answer</summary><div><p>Add <code>m4</code>, extend the validation, add it to <code>total</code>, divide by <code>4.0</code>, and add one row. The width strings stay the same, which is the point of formatting the table once.</p></div></details></li><li>Print each subject's grade (A–F) as an extra column.<details class="qa"><summary>Answer</summary><div><p>Write a helper that takes <code>int marks</code> and returns <code>char</code> (Unit 2), or repeat a small ladder. Keep the boundaries in one place so they cannot drift between subjects.</p></div></details></li><li>What changes if the pass rule is “average ≥ 40 <em>and</em> every subject ≥ 30”?<details class="qa"><summary>Answer</summary><div><p>The final condition becomes <code>avg &gt;= 40 &amp;&amp; m1 &gt;= 30 &amp;&amp; m2 &gt;= 30 &amp;&amp; m3 &gt;= 30</code>. The report should also flag which subject failed, otherwise the user cannot act on the result.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u1s12" data-sid="u1s12" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S12</b> 50 min</p>
+<h2>Unit 1 review and CLA-1 drill</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Consolidate types, expressions and decisions, and practise the question shapes used in CLA-1.</span></p>
+<p>Unit 1 is the vocabulary the rest of the course uses. If you can read a declaration, predict an expression, and follow an <code>if</code> ladder, the remaining units are mostly new arrangements of the same ideas.</p><div class="tw"><table class=""><caption>The unit in nine lines</caption><thead><tr><th>Idea</th><th>The one thing to remember</th></tr></thead><tbody><tr><td>Program structure</td><td><code>#include</code>, <code>main</code>, statements, <code>return 0</code></td></tr><tr><td>Types</td><td><code>int</code>, <code>char</code>, <code>float</code>, <code>double</code>; sizes are platform-dependent</td></tr><tr><td>Output</td><td><code>printf</code> conversions must match the argument type</td></tr><tr><td>Input</td><td><code>scanf</code> needs addresses and a checked return value</td></tr><tr><td>Division</td><td>int / int truncates; <code>%</code> gives the remainder</td></tr><tr><td>Precedence</td><td>parentheses are cheaper than a wrong answer</td></tr><tr><td>Conditions</td><td>0 is false, non-zero is true; <code>&amp;&amp;</code> and <code>||</code> short-circuit</td></tr><tr><td>Selection</td><td><code>else if</code> is ordered; <code>switch</code> needs <code>break</code></td></tr><tr><td>Debugging</td><td>first error, smallest input, one change at a time</td></tr></tbody></table></div><h4 class="st">CLA-1 style questions</h4><p>CLA-1 covers Units I–II. The following are the shapes that appear most often: predict the output, find the error, and write a short program.</p><div class="practice"><div class="ph"><h4>Rapid round</h4><span>6 questions · answers folded</span></div><ol><li><b>Predict.</b> <code>int a = 5; printf("%d %d", a++, ++a);</code><details class="qa"><summary>Answer</summary><div><p>There is no single valid answer. The two modifications of <code>a</code> are unsequenced, so the program has undefined behaviour. In an exam, say so — that is the correct answer. Never write code that depends on argument evaluation order.</p></div></details></li><li><b>Predict.</b> <code>printf("%.1f", 7 / 2);</code><details class="qa"><summary>Answer</summary><div><p><code>printf</code> expects a <code>double</code> for <code>%.1f</code> but receives the <code>int</code> 3. Undefined behaviour. If the expression were <code>7 / 2.0</code>, the output would be <code>3.5</code>.</p></div></details></li><li><b>Find the error.</b> <code>if (marks &gt;= 40); printf("pass");</code><details class="qa"><summary>Answer</summary><div><p>The semicolon ends the <code>if</code>, so <code>printf</code> runs for every mark. Remove the semicolon and add braces around the intended body.</p></div></details></li><li><b>Write.</b> Read two integers and print the larger, using the conditional operator.<details class="qa"><summary>Answer</summary><div><p><code>printf("%d\n", a &gt; b ? a : b);</code> after reading both with <code>scanf("%d %d", &amp;a, &amp;b)</code>.</p></div></details></li><li><b>Explain.</b> Why does <code>double avg = total / 3;</code> lose the fraction?<details class="qa"><summary>Answer</summary><div><p><code>total</code> and <code>3</code> are both <code>int</code>, so division happens in integer arithmetic and the fraction is discarded before the assignment. Divide by <code>3.0</code> or cast.</p></div></details></li><li><b>Write.</b> Print the numbers 1–5, one per line, without a loop.<details class="qa"><summary>Answer</summary><div><p>Five <code>printf</code> calls. The point of the question is that repetition without a loop is legal but does not scale — Unit 3 gives you the loop.</p></div></details></li></ol></div><div class="call key"><b class="lab">Ten-mark question: “Write a program that reads a student's marks and prints a grade, rejecting invalid input.”</b><p><b>Plan.</b> (1) Declare <code>int marks</code>. (2) Prompt and read with a checked <code>scanf</code>. (3) If <code>marks &lt; 0 || marks &gt; 100</code>, print an error and stop. (4) Otherwise use an ordered <code>else if</code> ladder with the boundaries stated once. (5) Print exactly one grade. <b>Marks come from</b> validation, correct boundary order, and exactly one branch executing — not from a long program.</p></div><p>Before Unit 2, make sure you can write the grade ladder from a blank page. Everything that follows — functions, arrays, structs — is built out of conditions, expressions and I/O.</p>
+</article>
+<nav class="pager" aria-label="Unit navigation"><a href="index.html"><span>Back to</span><b>Course map</b></a><a class="r" href="unit2.html"><span>Next unit</span><b>Functions, pointers &amp; recursion →</b></a></nav>
+</main></div>
+<div class="status" aria-hidden="true"><span><b>Unit 1</b> · <span class="sn">S1</span> · Types</span><span class="pc">0%</span></div>
+<footer class="wrap foot">
+  <div><span class="big">C.</span><br>Programming for Problem Solving · 26CSE1002J</div>
+  <div>Five units · sixty sessions<br>Compiled for the 2026 syllabus</div>
+  <div><a href="index.html">Course home</a><br><a href="#top">Back to top ↑</a></div>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>

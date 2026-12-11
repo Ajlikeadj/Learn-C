@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en" data-unit="2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Functions, Pointers &amp; Recursion — C · 26CSE1002J</title>
+<meta name="description" content="Unit 2 of the C course: problem decomposition, functions, pass-by-value, pointers, the call stack and recursion.">
+<script>try{var t=localStorage.getItem("c-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Inter+Tight:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body id="top">
+<div id="bar" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<a class="brand" href="index.html" aria-label="C course home"><span class="mk">C</span><span class="bt"><b>Problem Solving</b><span>26CSE1002J</span></span></a>
+<nav aria-label="Course units">
+<a href="unit1.html"><i>1</i> <span>Types</span></a>
+<a href="unit2.html" aria-current="page"><i>2</i> <span>Functions</span></a>
+<a href="unit3.html"><i>3</i> <span>Arrays</span></a>
+<a href="unit4.html"><i>4</i> <span>Loops</span></a>
+<a href="unit5.html"><i>5</i> <span>Structs</span></a>
+</nav>
+<button class="tbtn" data-theme-btn aria-pressed="false" aria-label="Switch between day and night theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic-moon" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><g class="ic-sun" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></g></svg><span class="tt">Night</span></button>
+</header>
+<section class="uhero wrap">
+<a class="crumb" href="index.html">← Course map</a>
+<p class="kick" style="margin-top:16px"><b>[02]</b> Chapter 2 of 05 / 12 sessions</p>
+<h1>Functions, Pointers &amp; Recursion</h1>
+<p class="lead">A large problem is a crowd of small ones. Learn to break work into functions, pass data in and out deliberately, and follow a function that calls itself down the stack — and back up.</p>
+<div class="umeta"><div><b>Unit</b><span>II</span></div><div><b>Sessions</b><span>S1–S12</span></div><div><b>Assessment</b><span>CLA-1</span></div><div><b>Builds on</b><span>Unit I</span></div></div>
+</section>
+<div class="frame">
+<nav class="rail" aria-label="Sessions in this unit"><p class="rl"><span>Sessions</span><span>12</span></p><ol><li><a href="#u2s1"><b>S1</b><span>Decomposition</span></a></li><li><a href="#u2s2"><b>S2</b><span>Function anatomy</span></a></li><li><a href="#u2s3"><b>S3</b><span>Pass by value</span></a></li><li><a href="#u2s4"><b>S4</b><span>Pointers as outputs</span></a></li><li><a href="#u2s5"><b>S5</b><span>Pointer basics</span></a></li><li><a href="#u2s6"><b>S6</b><span>Scope & stack</span></a></li><li><a href="#u2s7"><b>S7</b><span>Many functions</span></a></li><li><a href="#u2s8"><b>S8</b><span>Recursion</span></a></li><li><a href="#u2s9"><b>S9</b><span>Tracing recursion</span></a></li><li><a href="#u2s10"><b>S10</b><span>Recursion patterns</span></a></li><li><a href="#u2s11"><b>S11</b><span>Worked calculator</span></a></li><li><a href="#u2s12"><b>S12</b><span>Review</span></a></li></ol><p class="rp"></p></nav>
+<main class="art" id="main">
+<p class="intro"><p>Unit 2 is where programs stop being one long <code>main</code>. Every program here was compiled and run; the traces show the values the machine actually holds, not an idealised version. Pay particular attention to S3–S5: the pass-by-value rule explains almost every pointer question you will be asked.</p></p>
+
+<article class="sess" id="u2s1" data-sid="u2s1" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S1</b> 50 min</p>
+<h2>Decomposition: thinking in functions</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Turn a paragraph of requirements into a short list of well-named functions.</span></p>
+<p>Before syntax, the design question: what are the <em>nouns</em> and <em>verbs</em> of this program? A function is a verb with a typed input and a typed output. If you can name the verbs, the code almost writes itself.</p><h4 class="st">Top-down design in four steps</h4><ol><li><b>State the result</b> in one sentence: “Read a student's three marks and print a report with best, worst, average and result.”</li><li><b>List the verbs</b>: read marks, find best, find worst, average, print. Each verb is a candidate function.</li><li><b>Decide inputs and outputs</b> for each verb. “Find best” takes three marks and returns one mark. “Print” takes four numbers and returns nothing.</li><li><b>Write one function at a time</b>, with a tiny test for each, then connect them in <code>main</code>.</li></ol><div class="tw"><table class=""><caption>From sentence to function list</caption><thead><tr><th>Verb in the sentence</th><th>Function</th><th>Input</th><th>Output</th></tr></thead><tbody><tr><td>read the marks</td><td><code>read_marks</code></td><td>addresses of three ints</td><td>count read, or nothing</td></tr><tr><td>find the best</td><td><code>max3</code></td><td>three <code>int</code>s</td><td>one <code>int</code></td></tr><tr><td>find the worst</td><td><code>min3</code></td><td>three <code>int</code>s</td><td>one <code>int</code></td></tr><tr><td>average</td><td><code>average3</code></td><td>three <code>int</code>s</td><td>one <code>double</code></td></tr><tr><td>print the report</td><td><code>report</code></td><td>three <code>int</code>s</td><td>nothing (<code>void</code>)</td></tr></tbody></table></div><p>A good function does one thing and its name says what. If you cannot summarise it without “and”, split it. This is not style for its own sake: small functions are easier to test, easier to mark, and easier to fix at 2 a.m.</p><div class="call key"><b class="lab">Decomposition is an exam answer</b><p>When a question says “write a program using functions”, marks are usually allocated for (a) a sensible division into functions, (b) correct parameters and return types, (c) prototypes, and (d) a <code>main</code> that reads like a summary. A single 200-line <code>main</code> can be correct and still lose most of the design marks.</p></div><div class="call note"><b class="lab">Do not decompose by keystroke</b><p>“Function to print line 1”, “function to print line 2” is not decomposition; it is copying. Split where the <em>problem</em> splits — by responsibility, not by screen position.</p></div><div class="practice"><div class="ph"><h4>Plan, do not code yet</h4><span>3 tasks</span></div><ol><li>A program reads a temperature in Celsius and prints Fahrenheit, with a warning if it is below freezing. List two functions.<details class="qa"><summary>Answer</summary><div><p><code>double to_fahrenheit(double c)</code> and <code>void print_warning(double c)</code>. Reading and printing can stay in <code>main</code>; the conversion is the reusable verb.</p></div></details></li><li>Why is “compute the average” a better function than “do the whole report”?<details class="qa"><summary>Answer</summary><div><p>The average is one calculation with a clear input and output, so it can be tested with three numbers and reused. The whole report mixes input, calculation and formatting; a bug anywhere hides in the same block.</p></div></details></li><li>A function returns the larger of two numbers. Write its signature.<details class="qa"><summary>Answer</summary><div><p><code>int max2(int a, int b);</code> — two inputs of the same type, one result of that type. The name and signature together are the contract.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u2s2" data-sid="u2s2" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S2</b> 50 min</p>
+<h2>Defining, declaring and calling</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Write a correct signature, prototype and call — and know what the compiler checks.</span></p>
+<p>A C function has three parts: a <b>return type</b>, a <b>name</b>, and a <b>parameter list</b>. The definition supplies the body. A prototype repeats the first line so the compiler knows the contract before it sees the body.</p><figure class="code"><div class="cap"><b>area.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">double</span> circle_area(<span class="tok-ty">double</span> r);     <span class="tok-cm">/* prototype */</span>
+<span class="tok-ty">void</span> banner(<span class="tok-ty">void</span>);
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    banner();
+    <span class="tok-fn">printf</span>(<span class="tok-str">"r = 2   -&gt; %.2f\n"</span>, circle_area(<span class="tok-num">2</span>));
+    <span class="tok-fn">printf</span>(<span class="tok-str">"r = 2.5 -&gt; %.2f\n"</span>, circle_area(<span class="tok-num">2.5</span>));
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}
+
+<span class="tok-ty">double</span> circle_area(<span class="tok-ty">double</span> r) {
+    <span class="tok-kw">return</span> <span class="tok-num">3.14159265</span> * r * r;
+}
+
+<span class="tok-ty">void</span> banner(<span class="tok-ty">void</span>) {
+    <span class="tok-fn">printf</span>(<span class="tok-str">"-- circle areas --\n"</span>);
+}</code></pre></figure><div class="out"><b>Output</b><pre>-- circle areas --
+r = 2  -&gt; 12.57
+r = 2.5 -&gt; 19.63</pre></div><div class="tw"><table class=""><caption>Reading the signature</caption><thead><tr><th>Piece</th><th>In <code>double circle_area(double r)</code></th><th>Meaning</th></tr></thead><tbody><tr><td>return type</td><td><code>double</code></td><td>the value handed back to the caller</td></tr><tr><td>name</td><td><code>circle_area</code></td><td>the verb; must be unique in the program</td></tr><tr><td>parameter</td><td><code>double r</code></td><td>a local variable initialised by the caller</td></tr><tr><td><code>void</code></td><td><code>void banner(void)</code></td><td>returns nothing; takes nothing</td></tr></tbody></table></div><p>Arguments are matched to parameters <b>by position and type</b>, not by name. <code>circle_area(2)</code> converts the <code>int</code> 2 to <code>double</code> because the prototype says the parameter is <code>double</code>. If the prototype is missing, older C rules may guess wrong; with a prototype the compiler checks every call.</p><div class="call pit"><b class="lab">return stops the function</b><p><code>return x;</code> ends the function immediately and hands <code>x</code> back. Code after it in the same block never runs. A function declared to return <code>int</code> must return a value on every path — falling off the end is undefined behaviour for non-<code>void</code> functions.</p></div><div class="call note"><b class="lab">Prototypes live near the top</b><p>Put prototypes after the <code>#include</code> lines and before <code>main</code>. Definitions can then appear in any order, which is what makes large programs and header files possible.</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>What is the return type of <code>void banner(void)</code>, and what does the parameter list mean?<details class="qa"><summary>Answer</summary><div><p>The function returns nothing (<code>void</code>) and takes no arguments; the second <code>void</code> makes that explicit. Calling <code>banner()</code> is valid; <code>banner(3)</code> is not.</p></div></details></li><li>Write a prototype for a function that takes a <code>double</code> temperature and returns an <code>int</code> code.<details class="qa"><summary>Answer</summary><div><p><code>int classify(double temp);</code>. The semicolon is what makes it a declaration rather than a definition.</p></div></details></li><li>What happens if a non-<code>void</code> function reaches its closing brace without <code>return</code>?<details class="qa"><summary>Answer</summary><div><p>For <code>main</code> the standard supplies <code>return 0</code>. For any other function, reaching the end without a value is undefined behaviour. The compiler may warn with <code>-Wreturn-type</code>.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u2s3" data-sid="u2s3" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S3</b> 50 min</p>
+<h2>Pass by value: the copy rule</h2>
+</header>
+<p class="goal"><b>Goal</b><span>See exactly why a function cannot change the caller's variable — and why that is often good.</span></p>
+<p>C passes every argument <b>by value</b>. The parameter is a new local variable, initialised with a copy of the argument. Changing the parameter changes the copy; the caller's variable is untouched.</p><figure class="code"><div class="cap"><b>byvalue.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">void</span> try_change(<span class="tok-ty">int</span> x) {
+    x = <span class="tok-num">100</span>;
+    <span class="tok-fn">printf</span>(<span class="tok-str">"inside : x = %d\n"</span>, x);
+}
+
+<span class="tok-ty">void</span> swap_bad(<span class="tok-ty">int</span> a, <span class="tok-ty">int</span> b) {
+    <span class="tok-ty">int</span> t = a;
+    a = b;
+    b = t;
+}
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">int</span> n = <span class="tok-num">7</span>;
+    try_change(n);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"outside: n = %d\n"</span>, n);
+
+    <span class="tok-ty">int</span> p = <span class="tok-num">1</span>, q = <span class="tok-num">2</span>;
+    swap_bad(p, q);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"after swap_bad: p = %d, q = %d\n"</span>, p, q);
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>inside : x = 100
+outside: n = 7
+after swap_bad: p = 1, q = 2</pre></div><p>The <code>swap_bad</code> function does swap its own parameters. It is a perfect swap of two variables that cease to exist when the function returns. This is the single most common misunderstanding in the unit.</p><div class="trace"><table><caption>What lives where during <code>swap_bad(p, q)</code></caption><thead><tr><th>Name</th><th>Belongs to</th><th>Value before</th><th>Value after</th></tr></thead><tbody><tr><td><code>p</code></td><td><code>main</code></td><td>1</td><td>1</td></tr><tr><td><code>q</code></td><td><code>main</code></td><td>2</td><td>2</td></tr><tr><td><code>a</code></td><td><code>swap_bad</code></td><td>1 (copy)</td><td>2</td></tr><tr><td><code>b</code></td><td><code>swap_bad</code></td><td>2 (copy)</td><td>1</td></tr><tr><td><code>t</code></td><td><code>swap_bad</code></td><td>—</td><td>1, then destroyed</td></tr></tbody></table></div><div class="call key"><b class="lab">“Pass by reference” in C is a simulation</b><p>C has no reference parameters. You pass the <em>address</em> of a variable (by value — the address is copied), and the function uses that address to reach the original. The effect is pass by reference; the mechanism is still pass by value. Say both in an exam and you cannot be marked wrong.</p></div><div class="call note"><b class="lab">When by-value is exactly what you want</b><p>For small inputs, copies are safe: the function cannot damage the caller's data. A function that computes a result from values should take them by value. Reach for addresses only when the function must change something the caller owns, or when copying is expensive (large structs, Unit 5).</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>Why does <code>try_change(n)</code> leave <code>n</code> at 7?<details class="qa"><summary>Answer</summary><div><p><code>x</code> is a separate variable holding a copy of 7. Assigning 100 to <code>x</code> never touches <code>n</code>.</p></div></details></li><li>If C is pass by value, how can a function ever change the caller's variable?<details class="qa"><summary>Answer</summary><div><p>By receiving its address and writing through a pointer: <code>void f(int *p) { *p = 5; }</code> called as <code>f(&amp;n)</code>. The address is copied, but it still points at <code>n</code>.</p></div></details></li><li>Predict: <code>void f(int a) { a = a + 1; }</code> with <code>int x = 4; f(x); printf("%d", x);</code><details class="qa"><summary>Answer</summary><div><p><code>4</code>. The increment happens to the copy inside <code>f</code>.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u2s4" data-sid="u2s4" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S4</b> 50 min</p>
+<h2>Pass by reference with pointers</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Give a function access to the caller's variable, and use that to fix swap.</span></p>
+<p>To let a function modify the caller's variable, pass its address. The parameter is a pointer, and <code>*p</code> names the thing at that address. The caller supplies the address with <code>&amp;</code>.</p><figure class="code"><div class="cap"><b>byref.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">void</span> swap(<span class="tok-ty">int</span> *a, <span class="tok-ty">int</span> *b) {
+    <span class="tok-ty">int</span> t = *a;
+    *a = *b;
+    *b = t;
+}
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">int</span> p = <span class="tok-num">1</span>, q = <span class="tok-num">2</span>;
+    <span class="tok-fn">printf</span>(<span class="tok-str">"before: p = %d, q = %d\n"</span>, p, q);
+    swap(&amp;p, &amp;q);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"after : p = %d, q = %d\n"</span>, p, q);
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>before: p = 1, q = 2
+after : p = 2, q = 1</pre></div><div class="trace"><table><caption>Following the addresses through <code>swap(&amp;p, &amp;q)</code></caption><thead><tr><th>Expression</th><th>Meaning</th><th>Value</th></tr></thead><tbody><tr><td><code>&amp;p</code></td><td>address of <code>p</code></td><td>some address, e.g. 1000</td></tr><tr><td><code>&amp;q</code></td><td>address of <code>q</code></td><td>e.g. 1004</td></tr><tr><td><code>a</code></td><td>pointer parameter, holds 1000</td><td>1000</td></tr><tr><td><code>*a</code></td><td>the int at 1000 — that is <code>p</code></td><td>1</td></tr><tr><td><code>*a = *b</code></td><td>write <code>q</code>'s value into <code>p</code></td><td><code>p</code> becomes 2</td></tr><tr><td><code>*b = t</code></td><td>write the saved 1 into <code>q</code></td><td><code>q</code> becomes 1</td></tr></tbody></table></div><p>The three lines of <code>swap</code> are the same three lines as <code>swap_bad</code>. The only difference is the stars: the function now writes to the addresses it was given instead of to its own parameters.</p><div class="call pit"><b class="lab">The three pointer mistakes</b><p>(1) Calling <code>swap(p, q)</code> instead of <code>swap(&amp;p, &amp;q)</code> — the compiler will reject it if prototypes are visible, which is good. (2) Forgetting <code>*</code> inside: <code>a = b;</code> just reassigns the local pointer. (3) Swapping the <em>pointers</em> rather than the values: <code>t = a; a = b; b = t;</code> changes only the local copies of the addresses.</p></div><div class="call key"><b class="lab">Say what the stars mean</b><p>In a declaration, <code>int *p</code> means “<code>p</code> holds the address of an <code>int</code>”. In an expression, <code>*p</code> means “the int at that address”. The same symbol does two jobs; read it from the context.</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>Write a function that sets the caller's variable to zero.<details class="qa"><summary>Answer</summary><div><p><code>void zero(int *p) { *p = 0; }</code>, called as <code>zero(&amp;n)</code>.</p></div></details></li><li>Why does <code>swap</code> need a temporary <code>int t</code>?<details class="qa"><summary>Answer</summary><div><p>Because the first assignment destroys one of the values. <code>*a = *b</code> overwrites <code>p</code>; without saving the old <code>*a</code> first, it is gone.</p></div></details></li><li>What is wrong with <code>void f(int *p) { p = 0; }</code>?<details class="qa"><summary>Answer</summary><div><p>It sets the local pointer to <code>NULL</code> and changes nothing in the caller. To zero the pointed-to value write <code>*p = 0;</code>.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u2s5" data-sid="u2s5" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S5</b> 50 min</p>
+<h2>Pointers in their own right</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Read and write through addresses safely, and treat NULL as a value, not a formality.</span></p>
+<p>A pointer is a typed address. The type matters because the compiler needs to know how many bytes to read when you dereference, and how far to move when you add one. A pointer to <code>char</code> and a pointer to <code>double</code> may hold the same number but are not interchangeable.</p><figure class="code"><div class="cap"><b>ptr.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">int</span> n = <span class="tok-num">10</span>;
+    <span class="tok-ty">int</span> *p = &amp;n;
+
+    <span class="tok-fn">printf</span>(<span class="tok-str">"n = %d, *p = %d\n"</span>, n, *p);
+    *p = <span class="tok-num">99</span>;
+    <span class="tok-fn">printf</span>(<span class="tok-str">"after *p = 99, n = %d\n"</span>, n);
+
+    <span class="tok-ty">int</span> *q = NULL;
+    <span class="tok-kw">if</span> (q != NULL) {
+        <span class="tok-fn">printf</span>(<span class="tok-str">"%d\n"</span>, *q);
+    } <span class="tok-kw">else</span> {
+        <span class="tok-fn">printf</span>(<span class="tok-str">"q is null, not followed\n"</span>);
+    }
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>n = 10, *p = 10
+after *p = 99, n = 99
+q is null, not followed</pre></div><div class="tw"><table class=""><caption>The pointer operators</caption><thead><tr><th>Syntax</th><th>Name</th><th>Result</th></tr></thead><tbody><tr><td><code>&amp;n</code></td><td>address-of</td><td>a pointer to <code>n</code></td></tr><tr><td><code>*p</code></td><td>dereference</td><td>the value stored at that address</td></tr><tr><td><code>int *p</code></td><td>declaration</td><td><code>p</code> can hold an <code>int</code> address</td></tr><tr><td><code>p != NULL</code></td><td>validity check</td><td>true when the pointer is known to point somewhere</td></tr><tr><td><code>*p = 5</code></td><td>write through</td><td>changes the pointed-to object</td></tr></tbody></table></div><div class="call pit"><b class="lab">An uninitialised pointer is not NULL</b><p><code>int *p;</code> holds an indeterminate address. Testing it against <code>NULL</code> does not make it safe. Initialise to <code>NULL</code> if you have no address yet, and only dereference when you know where it points. Dereferencing <code>NULL</code> or a stale pointer is undefined behaviour and usually a crash.</p></div><div class="call note"><b class="lab">Why NULL checks appear everywhere</b><p>Many library functions return <code>NULL</code> to signal failure. Checking the result before dereferencing is not defensive decoration; it is the contract. <code>printf("%d", *p)</code> with a failed allocation crashes the program.</p></div><p>Pointer arithmetic moves in units of the pointed-to type: <code>p + 1</code> is the next <code>int</code>, not the next byte. You will use that with arrays in Unit 3; for now, treat it as a fact about types and do not do arithmetic on a pointer that does not point into an array.</p><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>What is the difference between <code>p</code> and <code>*p</code>?<details class="qa"><summary>Answer</summary><div><p><code>p</code> is the address; <code>*p</code> is the value at that address. Printing <code>p</code> with <code>%p</code> shows where it points; printing <code>*p</code> with <code>%d</code> shows the stored int.</p></div></details></li><li>Why is <code>int *p; *p = 5;</code> dangerous?<details class="qa"><summary>Answer</summary><div><p><code>p</code> was never given an address, so it holds garbage. Writing 5 to a random address may corrupt data or crash. Point it at a real variable first: <code>int n; p = &amp;n;</code>.</p></div></details></li><li>What does <code>int **pp</code> mean?<details class="qa"><summary>Answer</summary><div><p>A pointer to a pointer to <code>int</code>. <code>*pp</code> has type <code>int *</code>; <code>**pp</code> is the int. You will meet this when a function must change a pointer owned by the caller.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u2s6" data-sid="u2s6" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S6</b> 50 min</p>
+<h2>Scope, lifetime and the call stack</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Explain where a variable lives, how long it lives, and why returning a local address is fatal.</span></p>
+<p>Every function call creates a <b>stack frame</b> holding its parameters, local variables and return address. The frame lives until the function returns, then disappears. This explains scope (what name is visible) and lifetime (when storage exists) better than any list of rules.</p><figure class="code"><div class="cap"><b>scope.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">void</span> tick(<span class="tok-ty">void</span>) {
+    <span class="tok-kw">static</span> <span class="tok-ty">int</span> calls = <span class="tok-num">0</span>;    <span class="tok-cm">/* created once, keeps its value */</span>
+    calls++;
+    <span class="tok-fn">printf</span>(<span class="tok-str">"tick call %d\n"</span>, calls);
+}
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">int</span> i = <span class="tok-num">5</span>;
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> i = <span class="tok-num">0</span>; i &lt; <span class="tok-num">2</span>; i++) {     <span class="tok-cm">/* inner i shadows outer i */</span>
+        <span class="tok-fn">printf</span>(<span class="tok-str">"inner i = %d\n"</span>, i);
+    }
+    <span class="tok-fn">printf</span>(<span class="tok-str">"outer i = %d\n"</span>, i);
+    tick();
+    tick();
+    tick();
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>inner i = 0
+inner i = 1
+outer i = 5
+tick call 1
+tick call 2
+tick call 3</pre></div><div class="tw"><table class=""><caption>Storage classes you have met</caption><thead><tr><th>Kind</th><th>Declared</th><th>Lifetime</th><th>Initial value</th></tr></thead><tbody><tr><td>automatic</td><td>inside a block, no keyword</td><td>until the block ends</td><td>indeterminate</td></tr><tr><td>static local</td><td><code>static</code> inside a block</td><td>whole program</td><td>zero</td></tr><tr><td>global</td><td>outside every function</td><td>whole program</td><td>zero</td></tr><tr><td>parameter</td><td>in the function header</td><td>until the call returns</td><td>copied from the argument</td></tr></tbody></table></div><h4 class="st">A call stack, drawn</h4><p>Suppose <code>main</code> calls <code>report</code>, which calls <code>average3</code>. While <code>average3</code> runs, all three frames exist, but only the top one is active.</p><div class="trace"><table><caption>Stack while <code>average3</code> is executing</caption><thead><tr><th>Frame (bottom → top)</th><th>Holds</th><th>Status</th></tr></thead><tbody><tr><td><code>main</code></td><td>its locals, return address</td><td>waiting</td></tr><tr><td><code>report</code></td><td><code>a</code>, <code>b</code>, <code>c</code>, return address</td><td>waiting</td></tr><tr><td><code>average3</code></td><td>copies of <code>a</code>, <code>b</code>, <code>c</code></td><td>active</td></tr></tbody></table></div><figure class="fig"><div class="fig-scroll"><svg viewBox="0 0 760 330" role="img" aria-label="Three stack frames: average3 active on top, report paused, main at the bottom">
+<style>
+.f{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+.a{fill:var(--acc);fill-opacity:.09;stroke:var(--acc);stroke-width:2}
+.t{fill:var(--ink);font-family:var(--mono);font-size:13px}
+.b{fill:var(--ink);font-family:var(--display);font-size:15px;font-weight:600}
+.m{fill:var(--mut);font-family:var(--mono);font-size:11px}
+.v{fill:var(--ink);font-family:var(--mono);font-size:20px;font-weight:500}
+.ac{stroke:var(--acc);stroke-width:1.8;fill:none}
+.ln{stroke:var(--line);stroke-width:1.5;fill:none}
+.dash{stroke:var(--acc);stroke-width:1.4;stroke-dasharray:5 5;fill:none}
+</style>
+<title>Call stack with three frames</title>
+<text class="m" x="20" y="24" transform="rotate(-90 20 24)"></text>
+<text class="m" x="18" y="176" transform="rotate(-90 18 176)">call stack</text>
+<line class="ln" x1="64" y1="300" x2="64" y2="40"/>
+<path class="ac" d="M58 48 L64 36 L70 48"/>
+<rect class="a" x="100" y="28" width="440" height="76" rx="8"/>
+<text class="b" x="120" y="54">average3()</text>
+<text class="t" x="120" y="76">a = 70   b = 81   c = 64</text>
+<text class="m" x="120" y="94">active frame</text>
+<rect class="f" x="100" y="120" width="440" height="76" rx="8"/>
+<text class="b" x="120" y="146">report()</text>
+<text class="t" x="120" y="168">a = 70   b = 81   c = 64</text>
+<text class="m" x="120" y="186">paused at the call to average3</text>
+<rect class="f" x="100" y="212" width="440" height="76" rx="8"/>
+<text class="b" x="120" y="238">main()</text>
+<text class="t" x="120" y="260">its own locals and the return address</text>
+<text class="m" x="120" y="278">started here</text>
+<circle cx="574" cy="66" r="5" fill="var(--acc)"/>
+<text class="m" x="588" y="70">running</text>
+<circle cx="574" cy="158" r="5" fill="var(--mut)"/>
+<text class="m" x="588" y="162">waiting</text>
+<circle cx="574" cy="250" r="5" fill="var(--mut)"/>
+<text class="m" x="588" y="254">waiting</text>
+<text class="m" x="100" y="316">frames are created on call and destroyed on return</text>
+</svg></div><p class="fig-hint">Scroll the diagram sideways →</p><figcaption><b>Figure 1.</b> Three frames during <code>report</code> → <code>average3</code>. The active frame is on top; the others are paused at a call and resume when it returns.</figcaption></figure><p>When <code>average3</code> returns, its frame is popped and <code>report</code> continues exactly after the call. Recursion in S8 is simply this picture with the same function repeated.</p><div class="call pit"><b class="lab">Never return the address of a local</b><p><code>int *bad(void) { int x = 5; return &amp;x; }</code> returns an address inside a frame that is about to vanish. The pointer is dangling the moment the function returns. Return the value instead, or allocate storage that outlives the call (Unit 5).</p></div><div class="call note"><b class="lab">Shadowing is legal and confusing</b><p>The inner <code>i</code> in the loop hides the outer one for the duration of the block. The compiler may warn with <code>-Wshadow</code>. Rename rather than rely on the reader tracking two meanings of one word.</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>Why does <code>tick</code> print 1, 2, 3 rather than 1, 1, 1?<details class="qa"><summary>Answer</summary><div><p><code>calls</code> is <code>static</code>: it is created once, initialised to zero, and keeps its value between calls. Without <code>static</code> each call would get a fresh automatic variable.</p></div></details></li><li>A function returns a pointer to its local array. Why is that wrong?<details class="qa"><summary>Answer</summary><div><p>The array's storage is part of the function's frame, which is destroyed on return. The caller receives a dangling pointer. Use a <code>static</code> array, a caller-supplied buffer, or heap memory.</p></div></details></li><li>What is the scope of a variable declared inside a <code>for</code> body?<details class="qa"><summary>Answer</summary><div><p>From its declaration to the end of that block. In C99 and later, <code>for (int i = 0; …)</code> limits <code>i</code> to the loop itself, which is why the outer <code>i</code> survives in the example.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u2s7" data-sid="u2s7" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S7</b> 50 min</p>
+<h2>Prototypes and multi-function programs</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Assemble a program where main delegates and helpers do one job each.</span></p>
+<p>Real programs put prototypes in one place and definitions in another, so <code>main</code> reads as a table of contents. This session builds a small report out of four functions, one of which calls the others.</p><figure class="code"><div class="cap"><b>stats.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">int</span> max3(<span class="tok-ty">int</span> a, <span class="tok-ty">int</span> b, <span class="tok-ty">int</span> c);
+<span class="tok-ty">int</span> min3(<span class="tok-ty">int</span> a, <span class="tok-ty">int</span> b, <span class="tok-ty">int</span> c);
+<span class="tok-ty">double</span> average3(<span class="tok-ty">int</span> a, <span class="tok-ty">int</span> b, <span class="tok-ty">int</span> c);
+<span class="tok-ty">void</span> report(<span class="tok-ty">int</span> a, <span class="tok-ty">int</span> b, <span class="tok-ty">int</span> c);
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    report(<span class="tok-num">70</span>, <span class="tok-num">81</span>, <span class="tok-num">64</span>);
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}
+
+<span class="tok-ty">int</span> max3(<span class="tok-ty">int</span> a, <span class="tok-ty">int</span> b, <span class="tok-ty">int</span> c) {
+    <span class="tok-ty">int</span> m = a;
+    <span class="tok-kw">if</span> (b &gt; m) m = b;
+    <span class="tok-kw">if</span> (c &gt; m) m = c;
+    <span class="tok-kw">return</span> m;
+}
+
+<span class="tok-ty">int</span> min3(<span class="tok-ty">int</span> a, <span class="tok-ty">int</span> b, <span class="tok-ty">int</span> c) {
+    <span class="tok-ty">int</span> m = a;
+    <span class="tok-kw">if</span> (b &lt; m) m = b;
+    <span class="tok-kw">if</span> (c &lt; m) m = c;
+    <span class="tok-kw">return</span> m;
+}
+
+<span class="tok-ty">double</span> average3(<span class="tok-ty">int</span> a, <span class="tok-ty">int</span> b, <span class="tok-ty">int</span> c) {
+    <span class="tok-kw">return</span> (a + b + c) / <span class="tok-num">3.0</span>;
+}
+
+<span class="tok-ty">void</span> report(<span class="tok-ty">int</span> a, <span class="tok-ty">int</span> b, <span class="tok-ty">int</span> c) {
+    <span class="tok-fn">printf</span>(<span class="tok-str">"Marks  : %d %d %d\n"</span>, a, b, c);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"Best   : %d\n"</span>, max3(a, b, c));
+    <span class="tok-fn">printf</span>(<span class="tok-str">"Worst  : %d\n"</span>, min3(a, b, c));
+    <span class="tok-fn">printf</span>(<span class="tok-str">"Average: %.2f\n"</span>, average3(a, b, c));
+}</code></pre></figure><div class="out"><b>Output</b><pre>Marks  : 70 81 64
+Best   : 81
+Worst  : 64
+Average: 71.67</pre></div><p><code>main</code> is now four lines and reads like the requirement. <code>report</code> is a co-ordinator: it owns the presentation but delegates every calculation. Each calculation can be tested on its own by changing the three arguments in <code>main</code>.</p><div class="call key"><b class="lab">The order that avoids “implicit declaration”</b><p>Either define every function before its first use, or write prototypes at the top. Prototypes are the scalable choice: they let you move definitions into another file later without changing the caller. The compiler needs the contract, not the body.</p></div><div class="call note"><b class="lab">One responsibility per function</b><p><code>report</code> prints; it does not calculate. If the output format changes, only <code>report</code> changes. If the average rule changes, only <code>average3</code> changes. That separation is what makes the design worth the extra lines.</p></div><div class="practice"><div class="ph"><h4>Refactor</h4><span>3 tasks</span></div><ol><li>Add <code>int range3(int a, int b, int c)</code> returning best minus worst.<details class="qa"><summary>Answer</summary><div><p><code>return max3(a, b, c) - min3(a, b, c);</code> — a function calling two others. Add its prototype and one print line in <code>report</code>.</p></div></details></li><li>Change <code>report</code> to take a title string as well.<details class="qa"><summary>Answer</summary><div><p><code>void report(const char *title, int a, int b, int c)</code> and call <code>report("Midterm", 70, 81, 64)</code>. The <code>const</code> promises the function will not modify the string.</p></div></details></li><li>Why is a global variable for the three marks a worse design than parameters?<details class="qa"><summary>Answer</summary><div><p>A global can be changed by any function, so you cannot tell who owns it or test a function in isolation. Parameters make the data flow visible and keep each function reproducible.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u2s8" data-sid="u2s8" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S8</b> 50 min</p>
+<h2>Recursion: base case and smaller step</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Write a function that trusts itself, with a base case that always gets reached.</span></p>
+<p>A recursive function calls itself on a <b>smaller</b> version of the problem, and stops at a <b>base case</b>. Both parts are mandatory: without the base case the calls never stop; without the smaller step the base case is never reached.</p><figure class="code"><div class="cap"><b>fact.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">long</span> <span class="tok-ty">long</span> fact(<span class="tok-ty">int</span> n) {
+    <span class="tok-kw">if</span> (n &lt;= <span class="tok-num">1</span>) <span class="tok-kw">return</span> <span class="tok-num">1</span>;          <span class="tok-cm">/* base case */</span>
+    <span class="tok-kw">return</span> n * fact(n - <span class="tok-num">1</span>);        <span class="tok-cm">/* smaller problem */</span>
+}
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> i = <span class="tok-num">1</span>; i &lt;= <span class="tok-num">10</span>; i++) {
+        <span class="tok-fn">printf</span>(<span class="tok-str">"%2d! = %lld\n"</span>, i, fact(i));
+    }
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre> 1! = 1
+ 2! = 2
+ 3! = 6
+ 4! = 24
+ 5! = 120
+ 6! = 720
+ 7! = 5040
+ 8! = 40320
+ 9! = 362880
+10! = 3628800</pre></div><p>Read the recursive line as a promise: “if <code>fact</code> can solve <code>n − 1</code>, then I can solve <code>n</code> by multiplying.” You do not trace every call when writing it; you check the base case and the step, then trust the contract.</p><div class="trace"><table><caption>The calls made by <code>fact(3)</code></caption><thead><tr><th>Call</th><th>n</th><th>Needs</th><th>Returns</th></tr></thead><tbody><tr><td><code>fact(3)</code></td><td>3</td><td><code>3 * fact(2)</code></td><td>6</td></tr><tr><td><code>fact(2)</code></td><td>2</td><td><code>2 * fact(1)</code></td><td>2</td></tr><tr><td><code>fact(1)</code></td><td>1</td><td>base case</td><td>1</td></tr></tbody></table></div><h4 class="st">Three questions to ask of any recursive function</h4><ol><li><b>Base case:</b> which input is answered without another call?</li><li><b>Progress:</b> does every call move strictly closer to that base case? For factorial, <code>n − 1</code> does.</li><li><b>Combine:</b> how is the result of the smaller call turned into the answer for this one? For factorial, multiply by <code>n</code>.</li></ol><div class="call pit"><b class="lab">The base case that is never reached</b><p><code>if (n == 1) return 1;</code> with <code>fact(0)</code> calls <code>fact(-1)</code>, then <code>fact(-2)</code> … until the stack is exhausted. Use <code>n &lt;= 1</code>, or validate the input before the call. A crash from unbounded recursion is called stack overflow.</p></div><div class="call note"><b class="lab">Recursion costs stack space</b><p>Each pending call holds a frame. <code>fact(100000)</code> is not a large computation, but it is a large stack. Iteration uses one frame regardless of <code>n</code>; Unit 4 compares the two properly.</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>What two parts must every recursive function have?<details class="qa"><summary>Answer</summary><div><p>A base case that returns without recursing, and a recursive step that makes progress toward it. Missing either gives an infinite descent.</p></div></details></li><li>Why does <code>fact</code> return <code>long long</code> rather than <code>int</code>?<details class="qa"><summary>Answer</summary><div><p><code>13!</code> already exceeds a 32-bit signed <code>int</code>. <code>long long</code> postpones the overflow to <code>21!</code>, but factorial outgrows every fixed-width integer quickly — a real limit worth mentioning.</p></div></details></li><li>Write the recursive case for <code>power(base, exp)</code>.<details class="qa"><summary>Answer</summary><div><p><code>if (exp == 0) return 1; return base * power(base, exp - 1);</code>. The base case is exponent zero; each call reduces the exponent by one.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u2s9" data-sid="u2s9" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S9</b> 50 min</p>
+<h2>Tracing recursion down and back up</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Follow frames on paper, and see why naive Fibonacci explodes.</span></p>
+<p>Recursion becomes readable when you draw the stack. This session traces two small functions: one that sums digits, and one that computes Fibonacci numbers — the second shows why a correct recursion can still be a bad algorithm.</p><figure class="code"><div class="cap"><b>digits.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">int</span> sum_digits(<span class="tok-ty">int</span> n) {
+    <span class="tok-kw">if</span> (n &lt; <span class="tok-num">10</span>) <span class="tok-kw">return</span> n;
+    <span class="tok-kw">return</span> n % <span class="tok-num">10</span> + sum_digits(n / <span class="tok-num">10</span>);
+}
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-fn">printf</span>(<span class="tok-str">"sum_digits(4729) = %d\n"</span>, sum_digits(<span class="tok-num">4729</span>));
+    <span class="tok-fn">printf</span>(<span class="tok-str">"sum_digits(8)    = %d\n"</span>, sum_digits(<span class="tok-num">8</span>));
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>sum_digits(4729) = 22
+sum_digits(8)    = 8</pre></div><div class="trace"><table><caption>Stack for <code>sum_digits(4729)</code>, top is active</caption><thead><tr><th>Frame</th><th>n</th><th>Waiting to add</th><th>Returns</th></tr></thead><tbody><tr><td><code>sum_digits(4729)</code></td><td>4729</td><td>9 + …</td><td>22</td></tr><tr><td><code>sum_digits(472)</code></td><td>472</td><td>2 + …</td><td>13</td></tr><tr><td><code>sum_digits(47)</code></td><td>47</td><td>7 + …</td><td>11</td></tr><tr><td><code>sum_digits(4)</code></td><td>4</td><td>base case</td><td>4</td></tr></tbody></table></div><p>The additions happen on the way back up: 4, then 7 + 4 = 11, then 2 + 11 = 13, then 9 + 13 = 22. Recursion has a <b>descent</b> phase and a <b>return</b> phase; most tracing mistakes come from mixing them.</p><figure class="code"><div class="cap"><b>fib.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">long</span> <span class="tok-ty">long</span> fib(<span class="tok-ty">int</span> n) {
+    <span class="tok-kw">if</span> (n &lt; <span class="tok-num">2</span>) <span class="tok-kw">return</span> n;
+    <span class="tok-kw">return</span> fib(n - <span class="tok-num">1</span>) + fib(n - <span class="tok-num">2</span>);
+}
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> i = <span class="tok-num">0</span>; i &lt;= <span class="tok-num">10</span>; i++) <span class="tok-fn">printf</span>(<span class="tok-str">"%lld "</span>, fib(i));
+    <span class="tok-fn">printf</span>(<span class="tok-str">"\n"</span>);
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>0 1 1 2 3 5 8 13 21 34 55</pre></div><p>This is a faithful translation of the definition, and it is expensive: <code>fib(n)</code> calls <code>fib(n−1)</code> and <code>fib(n−2)</code>, which recompute the same values again and again. The number of calls grows like <code>2^n</code>, not like <code>n</code>.</p><div class="tw"><table class=""><caption>The cost of naive Fibonacci</caption><thead><tr><th>n</th><th>Calls made</th><th>Why it matters</th></tr></thead><tbody><tr><td>5</td><td>15</td><td>instant</td></tr><tr><td>10</td><td>177</td><td>still instant</td></tr><tr><td>20</td><td>21,891</td><td>noticeable</td></tr><tr><td>30</td><td>2,692,537</td><td>seconds</td></tr><tr><td>40</td><td>331,160,281</td><td>far too slow for a classroom exercise</td></tr></tbody></table></div><div class="call key"><b class="lab">Recursion is a shape, not a virtue</b><p>A recursive solution is good when each call does genuinely new work on a smaller input — trees, divide and conquer, backtracking. It is bad when it recomputes overlapping subproblems. The fix is memoisation (store answers) or iteration (Unit 4).</p></div><div class="practice"><div class="ph"><h4>Trace it</h4><span>3 questions</span></div><ol><li>How many calls does <code>fib(4)</code> make in total?<details class="qa"><summary>Answer</summary><div><p>Nine: <code>fib(4)</code>, two <code>fib(3)</code>, three <code>fib(2)</code>, five <code>fib(1)</code>/<code>fib(0)</code> leaves. The call tree is the trace.</p></div></details></li><li>What does <code>sum_digits(0)</code> return, and is that correct?<details class="qa"><summary>Answer</summary><div><p>0 — the base case <code>n &lt; 10</code> catches it. The sum of the digits of zero is zero, so this is fine.</p></div></details></li><li>Rewrite <code>sum_digits</code> iteratively in three lines.<details class="qa"><summary>Answer</summary><div><p><code>int s = 0; while (n) { s += n % 10; n /= 10; } return s;</code>. Same result, one frame, no stack growth.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u2s10" data-sid="u2s10" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S10</b> 50 min</p>
+<h2>Recursion patterns and pitfalls</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Use Euclid and mutual recursion, and recognise when recursion is the wrong tool.</span></p>
+<p>Recursion is a tool with a shape. Euclid's algorithm is the cleanest example: the problem shrinks without any bookkeeping, and the base case is a mathematical fact rather than a special case bolted on.</p><figure class="code"><div class="cap"><b>gcd.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">int</span> gcd(<span class="tok-ty">int</span> a, <span class="tok-ty">int</span> b) {
+    <span class="tok-kw">if</span> (b == <span class="tok-num">0</span>) <span class="tok-kw">return</span> a;
+    <span class="tok-kw">return</span> gcd(b, a % b);
+}
+
+<span class="tok-ty">int</span> is_even(<span class="tok-ty">int</span> n);
+<span class="tok-ty">int</span> is_odd(<span class="tok-ty">int</span> n);
+
+<span class="tok-ty">int</span> is_even(<span class="tok-ty">int</span> n) {
+    <span class="tok-kw">if</span> (n == <span class="tok-num">0</span>) <span class="tok-kw">return</span> <span class="tok-num">1</span>;
+    <span class="tok-kw">return</span> is_odd(n - <span class="tok-num">1</span>);
+}
+
+<span class="tok-ty">int</span> is_odd(<span class="tok-ty">int</span> n) {
+    <span class="tok-kw">if</span> (n == <span class="tok-num">0</span>) <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+    <span class="tok-kw">return</span> is_even(n - <span class="tok-num">1</span>);
+}
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-fn">printf</span>(<span class="tok-str">"gcd(48, 18) = %d\n"</span>, gcd(<span class="tok-num">48</span>, <span class="tok-num">18</span>));
+    <span class="tok-fn">printf</span>(<span class="tok-str">"gcd(17, 5)  = %d\n"</span>, gcd(<span class="tok-num">17</span>, <span class="tok-num">5</span>));
+    <span class="tok-fn">printf</span>(<span class="tok-str">"is_even(10) = %d\n"</span>, is_even(<span class="tok-num">10</span>));
+    <span class="tok-fn">printf</span>(<span class="tok-str">"is_odd(10)  = %d\n"</span>, is_odd(<span class="tok-num">10</span>));
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>gcd(48, 18) = 6
+gcd(17, 5)  = 1
+is_even(10) = 1
+is_odd(10)  = 0</pre></div><div class="trace"><table><caption><code>gcd(48, 18)</code></caption><thead><tr><th>Call</th><th>a</th><th>b</th><th>Returns</th></tr></thead><tbody><tr><td><code>gcd(48, 18)</code></td><td>48</td><td>18</td><td><code>gcd(18, 12)</code></td></tr><tr><td><code>gcd(18, 12)</code></td><td>18</td><td>12</td><td><code>gcd(12, 6)</code></td></tr><tr><td><code>gcd(12, 6)</code></td><td>12</td><td>6</td><td><code>gcd(6, 0)</code></td></tr><tr><td><code>gcd(6, 0)</code></td><td>6</td><td>0</td><td>6 — base case</td></tr></tbody></table></div><p><b>Mutual recursion</b> — two functions calling each other — is legal provided at least one prototype appears before the other definition. <code>is_even</code> calls <code>is_odd</code>, which calls <code>is_even</code> with a smaller number. It is a clear demonstration and a terrible way to test parity in production; the iterative version is one line.</p><div class="call pit"><b class="lab">Exponential blow-up and deep stacks</b><p>Two dangers, both invisible in small tests. <b>Recomputation</b>: naive Fibonacci, repeated subproblems. <b>Depth</b>: a linked list of 100,000 nodes recursed one node at a time may overflow the stack even though the algorithm is linear. If the input size is not bounded by the problem, iteration is the safer default.</p></div><div class="call key"><b class="lab">Choosing recursion in an exam</b><p>Use recursion when the definition is recursive (factorial, GCD, tree traversal, Towers of Hanoi) and the depth is small. Say why: “the base case is <code>b == 0</code>, each call reduces <code>b</code>, so it terminates.” That sentence is worth marks.</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>Why must <code>gcd</code> have a prototype for <code>is_odd</code> before <code>is_even</code>'s body?<details class="qa"><summary>Answer</summary><div><p><code>is_even</code> calls <code>is_odd</code>, which is defined later. Without a prototype the compiler has not seen the contract. The forward declaration at the top solves it.</p></div></details></li><li>What is the base case in <code>gcd</code>, and why is it correct?<details class="qa"><summary>Answer</summary><div><p><code>b == 0</code>. Every common divisor of <code>a</code> and 0 divides <code>a</code>, and <code>a</code> divides itself, so the greatest common divisor is <code>a</code>. The step <code>gcd(b, a % b)</code> preserves the set of common divisors.</p></div></details></li><li>Give one problem where recursion is clearly the right choice.<details class="qa"><summary>Answer</summary><div><p>Traversing a binary tree: each node has the same shape as the whole, and the depth is the tree height. Also Towers of Hanoi, where the recursive decomposition is the solution rather than an implementation detail.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u2s11" data-sid="u2s11" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S11</b> 50 min</p>
+<h2>Worked example: a function-based calculator</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Split a small interactive program into functions with clear contracts.</span></p>
+<p>A calculator is the classic functions exercise because each operation is a clean verb and the menu is a <code>switch</code>. One run performs one operation — a loop-driven menu comes in Unit 3.</p><figure class="code"><div class="cap"><b>calc.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">double</span> add(<span class="tok-ty">double</span> a, <span class="tok-ty">double</span> b)      { <span class="tok-kw">return</span> a + b; }
+<span class="tok-ty">double</span> subtract(<span class="tok-ty">double</span> a, <span class="tok-ty">double</span> b) { <span class="tok-kw">return</span> a - b; }
+<span class="tok-ty">double</span> multiply(<span class="tok-ty">double</span> a, <span class="tok-ty">double</span> b) { <span class="tok-kw">return</span> a * b; }
+<span class="tok-ty">double</span> divide(<span class="tok-ty">double</span> a, <span class="tok-ty">double</span> b)   { <span class="tok-kw">return</span> a / b; }
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">double</span> a, b, result;
+    <span class="tok-ty">char</span> op;
+
+    <span class="tok-fn">printf</span>(<span class="tok-str">"a op b: "</span>);
+    <span class="tok-kw">if</span> (<span class="tok-fn">scanf</span>(<span class="tok-str">"%lf %c %lf"</span>, &amp;a, &amp;op, &amp;b) != <span class="tok-num">3</span>) <span class="tok-kw">return</span> <span class="tok-num">1</span>;
+
+    <span class="tok-kw">switch</span> (op) {
+        <span class="tok-kw">case</span> <span class="tok-str">'+'</span>: result = add(a, b); <span class="tok-kw">break</span>;
+        <span class="tok-kw">case</span> <span class="tok-str">'-'</span>: result = subtract(a, b); <span class="tok-kw">break</span>;
+        <span class="tok-kw">case</span> <span class="tok-str">'*'</span>: result = multiply(a, b); <span class="tok-kw">break</span>;
+        <span class="tok-kw">case</span> <span class="tok-str">'/'</span>:
+            <span class="tok-kw">if</span> (b == <span class="tok-num">0</span>) { <span class="tok-fn">printf</span>(<span class="tok-str">"division by zero\n"</span>); <span class="tok-kw">return</span> <span class="tok-num">1</span>; }
+            result = divide(a, b);
+            <span class="tok-kw">break</span>;
+        <span class="tok-kw">default</span>:
+            <span class="tok-fn">printf</span>(<span class="tok-str">"unknown operator\n"</span>);
+            <span class="tok-kw">return</span> <span class="tok-num">1</span>;
+    }
+    <span class="tok-fn">printf</span>(<span class="tok-str">"%.2f %c %.2f = %.2f\n"</span>, a, op, b, result);
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>a op b: 12.5 * 4
+12.50 * 4.00 = 50.00</pre></div><h4 class="st">Why four one-line functions?</h4><p>Because the point is the structure, not the arithmetic. Each function has a name, a documented input and a single output, and <code>main</code> reads as a dispatch table. In a larger program these four would live in <code>calc.c</code> with prototypes in <code>calc.h</code>, and the menu could be tested without touching the maths.</p><div class="tw"><table class=""><caption>Design review of the calculator</caption><thead><tr><th>Decision</th><th>Why it is right</th><th>What would be worse</th></tr></thead><tbody><tr><td>separate arithmetic functions</td><td>each is testable alone</td><td>one long <code>switch</code> doing maths inline</td></tr><tr><td><code>double</code> parameters</td><td>division and decimals work</td><td><code>int</code>, then 7/2 silently loses the fraction</td></tr><tr><td>validate division by zero in <code>main</code></td><td>the caller decides how to report it</td><td>printing inside <code>divide</code>, which couples maths to I/O</td></tr><tr><td>return status for bad input</td><td><code>return 1</code> stops cleanly</td><td>continuing with uninitialised values</td></tr></tbody></table></div><div class="call key"><b class="lab">How to write this answer in an exam</b><p>State the contract of each function before the body. Keep <code>main</code> to input → dispatch → output. Handle the one dangerous case (division by zero) explicitly. If the question asks for a menu, add the loop only after the single-operation version works.</p></div><div class="practice"><div class="ph"><h4>Extend it</h4><span>3 tasks</span></div><ol><li>Add a <code>power</code> operation for integer exponents.<details class="qa"><summary>Answer</summary><div><p><code>double power(double b, int e)</code> with a loop or the recursion from S8. Reading the exponent as an <code>int</code> needs its own <code>scanf</code> or a cast — the input format stops being “two doubles”.</p></div></details></li><li>Return a status code instead of printing errors inside the functions.<details class="qa"><summary>Answer</summary><div><p>Have each function return a <code>double</code> and reserve printing for <code>main</code>, or return an <code>int</code> status and write the result through a pointer. The second is closer to how library functions report failure.</p></div></details></li><li>Why is <code>divide</code> still useful if <code>main</code> checks for zero?<details class="qa"><summary>Answer</summary><div><p>Because the check belongs to the caller's policy, while the division itself is a reusable operation. Another caller may know the denominator is non-zero and skip the check. Keeping the function pure makes it usable in both places.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u2s12" data-sid="u2s12" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S12</b> 50 min</p>
+<h2>Unit 2 review and CLA-1 drill</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Consolidate functions, pointers and recursion, and practise CLA-1 question shapes.</span></p>
+<p>Unit 2 changes the unit of thought from “a program” to “a function”. The exam questions follow: write a function, explain why a caller's variable did not change, trace a recursive call, or spot the dangling pointer.</p><div class="tw"><table class=""><caption>The unit in eight lines</caption><thead><tr><th>Idea</th><th>The one thing to remember</th></tr></thead><tbody><tr><td>Decomposition</td><td>one responsibility per function, named as a verb</td></tr><tr><td>Signature</td><td>return type, name, parameter types — the contract</td></tr><tr><td>Prototype</td><td>declares the contract before the body is seen</td></tr><tr><td>Pass by value</td><td>parameters are copies; C has no reference parameters</td></tr><tr><td>Pass by address</td><td>pass <code>&amp;x</code>, write through <code>*p</code></td></tr><tr><td>Pointers</td><td>typed addresses; NULL is a value, not a safe default</td></tr><tr><td>Stack</td><td>frames are created on call and destroyed on return</td></tr><tr><td>Recursion</td><td>base case + smaller step + combine</td></tr></tbody></table></div><h4 class="st">CLA-1 style questions</h4><div class="practice"><div class="ph"><h4>Rapid round</h4><span>6 questions · answers folded</span></div><ol><li><b>Trace.</b> What does <code>f(4)</code> return? <code>int f(int n){ if(n==0) return 0; return n + f(n-1); }</code><details class="qa"><summary>Answer</summary><div><p>10. The calls are 4+3+2+1+0; the additions happen on the way back up.</p></div></details></li><li><b>Explain.</b> Why does <code>void change(int x){ x = 9; }</code> not change the caller's variable?<details class="qa"><summary>Answer</summary><div><p><code>x</code> is a new local variable initialised with a copy. The assignment changes the copy; the caller's variable is a different object.</p></div></details></li><li><b>Fix.</b> <code>void swap(int a, int b){ int t=a; a=b; b=t; }</code><details class="qa"><summary>Answer</summary><div><p><code>void swap(int *a, int *b){ int t=*a; *a=*b; *b=t; }</code>, called as <code>swap(&amp;p, &amp;q)</code>.</p></div></details></li><li><b>Predict.</b> <code>int n = 5; int *p = &amp;n; *p = *p + 2; printf("%d", n);</code><details class="qa"><summary>Answer</summary><div><p><code>7</code>. <code>*p</code> names the same object as <code>n</code>; the increment happens once.</p></div></details></li><li><b>Find the error.</b> <code>int *make(void){ int x = 3; return &amp;x; }</code><details class="qa"><summary>Answer</summary><div><p>It returns the address of a local variable whose storage dies at <code>return</code>. The caller gets a dangling pointer. Return the value, or allocate storage that outlives the call.</p></div></details></li><li><b>Write.</b> A function <code>int is_prime(int n)</code> using trial division.<details class="qa"><summary>Answer</summary><div><p><code>if (n &lt; 2) return 0; for (int d = 2; d * d &lt;= n; d++) if (n % d == 0) return 0; return 1;</code>. Loops are Unit 3, but the shape — early return on failure, 1 at the end — is the lesson.</p></div></details></li></ol></div><div class="call key"><b class="lab">Ten-mark question: “Write a program using functions to find the GCD of two numbers.”</b><p><b>Plan.</b> (1) Prototype <code>int gcd(int, int)</code>. (2) In <code>main</code>, read two integers with checked <code>scanf</code>. (3) Call <code>gcd</code>. (4) Print the result. (5) Define <code>gcd</code> recursively: base case <code>b == 0</code>, step <code>gcd(b, a % b)</code>. <b>Marks come from</b> the contract, the base case, the progress argument, and a <code>main</code> that does only I/O.</p></div><p>If pointers still feel unstable, reread S3–S5 in order and redraw the two-column memory table for <code>swap</code>. The rest of the course — arrays, strings, structs, files — is built on addresses.</p>
+</article>
+<nav class="pager" aria-label="Unit navigation"><a href="unit1.html"><span>Previous unit</span><b>Types, expressions &amp; decisions</b></a><a class="r" href="unit3.html"><span>Next unit</span><b>Arrays, strings &amp; iteration →</b></a></nav>
+</main></div>
+<div class="status" aria-hidden="true"><span><b>Unit 2</b> · <span class="sn">S1</span> · Functions</span><span class="pc">0%</span></div>
+<footer class="wrap foot">
+  <div><span class="big">C.</span><br>Programming for Problem Solving · 26CSE1002J</div>
+  <div>Five units · sixty sessions<br>Compiled for the 2026 syllabus</div>
+  <div><a href="index.html">Course home</a><br><a href="#top">Back to top ↑</a></div>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>

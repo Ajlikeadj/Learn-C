@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en" data-unit="4">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nested Loops, Matrices &amp; Trade-offs — C · 26CSE1002J</title>
+<meta name="description" content="Unit 4 of the C course: nested loops, two-dimensional arrays, matrices, bubble sort, binary search, and recursion versus iteration.">
+<script>try{var t=localStorage.getItem("c-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Inter+Tight:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body id="top">
+<div id="bar" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<a class="brand" href="index.html" aria-label="C course home"><span class="mk">C</span><span class="bt"><b>Problem Solving</b><span>26CSE1002J</span></span></a>
+<nav aria-label="Course units">
+<a href="unit1.html"><i>1</i> <span>Types</span></a>
+<a href="unit2.html"><i>2</i> <span>Functions</span></a>
+<a href="unit3.html"><i>3</i> <span>Arrays</span></a>
+<a href="unit4.html" aria-current="page"><i>4</i> <span>Loops</span></a>
+<a href="unit5.html"><i>5</i> <span>Structs</span></a>
+</nav>
+<button class="tbtn" data-theme-btn aria-pressed="false" aria-label="Switch between day and night theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic-moon" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><g class="ic-sun" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></g></svg><span class="tt">Night</span></button>
+</header>
+<section class="uhero wrap">
+<a class="crumb" href="index.html">← Course map</a>
+<p class="kick" style="margin-top:16px"><b>[04]</b> Chapter 4 of 05 / 12 sessions</p>
+<h1>Nested Loops, Matrices &amp; Trade-offs</h1>
+<p class="lead">Loops inside loops, data in rows and columns, and the first serious question of the course: two correct solutions are not equally good. Sort, search, and measure the difference.</p>
+<div class="umeta"><div><b>Unit</b><span>IV</span></div><div><b>Sessions</b><span>S1–S12</span></div><div><b>Assessment</b><span>CLA-2</span></div><div><b>Builds on</b><span>Units I–III</span></div></div>
+</section>
+<div class="frame">
+<nav class="rail" aria-label="Sessions in this unit"><p class="rl"><span>Sessions</span><span>12</span></p><ol><li><a href="#u4s1"><b>S1</b><span>Nested loops</span></a></li><li><a href="#u4s2"><b>S2</b><span>Patterns</span></a></li><li><a href="#u4s3"><b>S3</b><span>2-D arrays</span></a></li><li><a href="#u4s4"><b>S4</b><span>Matrix sums</span></a></li><li><a href="#u4s5"><b>S5</b><span>Transpose</span></a></li><li><a href="#u4s6"><b>S6</b><span>Matrix product</span></a></li><li><a href="#u4s7"><b>S7</b><span>Bubble sort</span></a></li><li><a href="#u4s8"><b>S8</b><span>Binary search</span></a></li><li><a href="#u4s9"><b>S9</b><span>break / continue</span></a></li><li><a href="#u4s10"><b>S10</b><span>Recursion vs loops</span></a></li><li><a href="#u4s11"><b>S11</b><span>Fibonacci</span></a></li><li><a href="#u4s12"><b>S12</b><span>Review</span></a></li></ol><p class="rp"></p></nav>
+<main class="art" id="main">
+<p class="intro"><p>Unit 4 is the densest in the course: nested loops, two-dimensional data, two classic algorithms, and the first cost comparison. Every program is compiled; the pass-by-pass traces are the actual states of the arrays.</p></p>
+
+<article class="sess" id="u4s1" data-sid="u4s1" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S1</b> 50 min</p>
+<h2>Nested loops and the multiplication table</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Control rows and columns with two indices, and count the real cost of the nesting.</span></p>
+<p>A nested loop is a loop whose body contains another loop. The outer loop selects a row; the inner loop walks the row. Total iterations are the product, which is why two loops of 1000 are a million steps — not two thousand.</p><figure class="code"><div class="cap"><b>nested.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> r = <span class="tok-num">1</span>; r &lt;= <span class="tok-num">5</span>; r++) {
+        <span class="tok-kw">for</span> (<span class="tok-ty">int</span> c = <span class="tok-num">1</span>; c &lt;= <span class="tok-num">5</span>; c++) {
+            <span class="tok-fn">printf</span>(<span class="tok-str">"%4d"</span>, r * c);
+        }
+        <span class="tok-fn">printf</span>(<span class="tok-str">"\n"</span>);
+    }
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>   1   2   3   4   5
+   2   4   6   8  10
+   3   6   9  12  15
+   4   8  12  16  20
+   5  10  15  20  25</pre></div><p>The inner loop runs to completion for every single value of the outer index. <code>printf("\n")</code> sits <em>after</em> the inner loop but inside the outer one, which is what creates rows. Move it inside the inner loop and every number gets its own line; move it outside both and the table becomes one long line.</p><div class="trace"><table><caption>The first two rows</caption><thead><tr><th>r</th><th>c values</th><th>Printed</th><th>Newline after</th></tr></thead><tbody><tr><td>1</td><td>1 2 3 4 5</td><td>1 2 3 4 5</td><td>c loop ends</td></tr><tr><td>2</td><td>1 2 3 4 5</td><td>2 4 6 8 10</td><td>c loop ends</td></tr></tbody></table></div><div class="call key"><b class="lab">Name the two indices</b><p>Decide what <code>r</code> and <code>c</code> mean before writing the headers. In a table they are row and column; in a pattern they are line number and position in the line. Meaningless <code>i</code>/<code>j</code> is how nested loops become unreadable.</p></div><div class="call pit"><b class="lab">Reusing the same counter</b><p>Writing <code>for (int i = 0; i &lt; 3; i++) for (int i = 0; i &lt; 3; i++)</code> is legal in C99 because the inner <code>i</code> shadows the outer one, but the outer loop then cannot see its own counter. Use different names.</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>How many times does the body of the inner loop run in total for <code>r &lt; 4</code> and <code>c &lt; 6</code>?<details class="qa"><summary>Answer</summary><div><p>24 — four outer iterations times six inner ones. The cost multiplies.</p></div></details></li><li>What changes if <code>printf("\n")</code> is moved inside the inner loop?<details class="qa"><summary>Answer</summary><div><p>Every value prints on its own line, producing a single column of 25 numbers instead of a table.</p></div></details></li><li>Write loops that print a 3 × 3 grid of <code>#</code> characters.<details class="qa"><summary>Answer</summary><div><p><code>for (int r = 0; r &lt; 3; r++) { for (int c = 0; c &lt; 3; c++) putchar('#'); putchar('\n'); }</code>.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u4s2" data-sid="u4s2" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S2</b> 50 min</p>
+<h2>Patterns with dependent bounds</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Let the inner loop's limit depend on the outer index and the shape follows.</span></p>
+<p>When the inner bound depends on the outer index, the shape appears. A triangle is not a rectangle with missing pieces; it is a loop whose inner limit is <code>r</code>.</p><figure class="code"><div class="cap"><b>pattern.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> r = <span class="tok-num">1</span>; r &lt;= <span class="tok-num">4</span>; r++) {
+        <span class="tok-kw">for</span> (<span class="tok-ty">int</span> c = <span class="tok-num">1</span>; c &lt;= r; c++) <span class="tok-fn">printf</span>(<span class="tok-str">"%d "</span>, c);
+        <span class="tok-fn">printf</span>(<span class="tok-str">"\n"</span>);
+    }
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> r = <span class="tok-num">4</span>; r &gt;= <span class="tok-num">1</span>; r--) {
+        <span class="tok-kw">for</span> (<span class="tok-ty">int</span> c = <span class="tok-num">1</span>; c &lt;= r; c++) <span class="tok-fn">printf</span>(<span class="tok-str">"*"</span>);
+        <span class="tok-fn">printf</span>(<span class="tok-str">"\n"</span>);
+    }
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>1 
+1 2 
+1 2 3 
+1 2 3 4 
+****
+***
+**
+*</pre></div><p>The first pair of loops prints a growing triangle: row 1 has one value, row 4 has four. The second pair counts down and prints a shrinking triangle. The number of stars in row <code>r</code> is <code>r</code>, so the inner condition is <code>c &lt;= r</code> — not a constant.</p><div class="tw"><table class=""><caption>Pattern building blocks</caption><thead><tr><th>Want</th><th>Outer loop</th><th>Inner loop</th></tr></thead><tbody><tr><td>rectangle</td><td><code>r = 1..rows</code></td><td><code>c = 1..cols</code></td></tr><tr><td>right triangle</td><td><code>r = 1..n</code></td><td><code>c = 1..r</code></td></tr><tr><td>inverted triangle</td><td><code>r = n..1</code></td><td><code>c = 1..r</code></td></tr><tr><td>pyramid</td><td><code>r = 1..n</code></td><td>spaces, then stars</td></tr><tr><td>checkerboard</td><td><code>r = 1..n</code></td><td><code>c = 1..n</code>, print by <code>(r+c)%2</code></td></tr></tbody></table></div><div class="call note"><b class="lab">Total work of a triangle</b><p>1 + 2 + … + n = n(n+1)/2 iterations, which is O(n²). A triangle does half the work of a square of the same size, but it is still quadratic — a useful distinction when someone claims “it is only half.</p></div><div class="call pit"><b class="lab">Printing the newline in the wrong loop</b><p>If the triangle prints as a single line, the newline is outside the outer loop. If it prints one character per line, the newline is inside the inner loop. The placement of one statement changes the entire shape.</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>How many stars does the inverted triangle print in total for <code>n = 4</code>?<details class="qa"><summary>Answer</summary><div><p>10: 4 + 3 + 2 + 1.</p></div></details></li><li>Write loops for a pyramid of height 3 using spaces and stars.<details class="qa"><summary>Answer</summary><div><p>For each row <code>r</code> from 1 to 3, print <code>3 - r</code> spaces, then <code>2r - 1</code> stars. Two inner loops, one for each character.</p></div></details></li><li>Why is <code>c &lt;= r</code> correct but <code>c &lt; r</code> wrong for the growing triangle?<details class="qa"><summary>Answer</summary><div><p><code>c &lt; r</code> stops one short, so row 1 prints nothing and row 4 prints three values. The row number is included because the count equals <code>r</code>.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u4s3" data-sid="u4s3" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S3</b> 50 min</p>
+<h2>Two-dimensional arrays and row-major order</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Declare, traverse and pass a matrix, and see how its rows sit in memory.</span></p>
+<p>A two-dimensional array is an array of arrays. <code>int m[3][4]</code> is three rows of four <code>int</code>s, stored contiguously in <b>row-major order</b>: all of row 0, then all of row 1, then row 2. There is no separate object per row.</p><figure class="code"><div class="cap"><b>matrix1.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">int</span> m[<span class="tok-num">2</span>][<span class="tok-num">3</span>] = {{<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">3</span>}, {<span class="tok-num">4</span>, <span class="tok-num">5</span>, <span class="tok-num">6</span>}};
+    <span class="tok-ty">int</span> sum = <span class="tok-num">0</span>;
+
+    <span class="tok-fn">printf</span>(<span class="tok-str">"sizeof m = %zu bytes\n"</span>, <span class="tok-kw">sizeof</span> m);
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> r = <span class="tok-num">0</span>; r &lt; <span class="tok-num">2</span>; r++) {
+        <span class="tok-kw">for</span> (<span class="tok-ty">int</span> c = <span class="tok-num">0</span>; c &lt; <span class="tok-num">3</span>; c++) {
+            <span class="tok-fn">printf</span>(<span class="tok-str">"%3d"</span>, m[r][c]);
+            sum += m[r][c];
+        }
+        <span class="tok-fn">printf</span>(<span class="tok-str">"\n"</span>);
+    }
+    <span class="tok-fn">printf</span>(<span class="tok-str">"sum = %d\n"</span>, sum);
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>sizeof m = 24 bytes
+  1  2  3
+  4  5  6
+sum = 21</pre></div><p>The address arithmetic is worth seeing once. Element <code>m[r][c]</code> lives at offset <code>(r * columns + c) * sizeof(int)</code> from the start of the block. That is why the row count cannot be recovered from a pointer parameter — the column count is needed to compute the stride.</p><figure class="fig"><div class="fig-scroll"><svg viewBox="0 0 760 340" role="img" aria-label="A two by three matrix stored as a flat strip of six integers in row-major order">
+<style>
+.f{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+.a{fill:var(--acc);fill-opacity:.09;stroke:var(--acc);stroke-width:2}
+.t{fill:var(--ink);font-family:var(--mono);font-size:13px}
+.b{fill:var(--ink);font-family:var(--display);font-size:15px;font-weight:600}
+.m{fill:var(--mut);font-family:var(--mono);font-size:11px}
+.v{fill:var(--ink);font-family:var(--mono);font-size:20px;font-weight:500}
+.ac{stroke:var(--acc);stroke-width:1.8;fill:none}
+.ln{stroke:var(--line);stroke-width:1.5;fill:none}
+.dash{stroke:var(--acc);stroke-width:1.4;stroke-dasharray:5 5;fill:none}
+</style>
+<title>Row-major matrix layout</title>
+<text class="t" x="40" y="26">int m[2][3]</text>
+<g>
+<rect class="f" x="40" y="44" width="90" height="58" rx="5"/>
+<text class="m" x="48" y="62">m[0][0]</text><text class="v" x="78" y="88">1</text>
+<rect class="f" x="130" y="44" width="90" height="58" rx="5"/>
+<text class="m" x="138" y="62">m[0][1]</text><text class="v" x="168" y="88">2</text>
+<rect class="f" x="220" y="44" width="90" height="58" rx="5"/>
+<text class="m" x="228" y="62">m[0][2]</text><text class="v" x="258" y="88">3</text>
+<rect class="f" x="40" y="102" width="90" height="58" rx="5"/>
+<text class="m" x="48" y="120">m[1][0]</text><text class="v" x="78" y="146">4</text>
+<rect class="f" x="130" y="102" width="90" height="58" rx="5"/>
+<text class="m" x="138" y="120">m[1][1]</text><text class="v" x="168" y="146">5</text>
+<rect class="f" x="220" y="102" width="90" height="58" rx="5"/>
+<text class="m" x="228" y="120">m[1][2]</text><text class="v" x="258" y="146">6</text>
+</g>
+<text class="m" x="340" y="82">row 0 → indices 0, 1, 2</text>
+<text class="m" x="340" y="140">row 1 → indices 3, 4, 5</text>
+<path class="ac" d="M175 170 L175 218"/>
+<path class="ac" d="M169 210 L175 222 L181 210"/>
+<text class="m" x="190" y="200">stored row by row</text>
+<g>
+<rect class="f" x="40" y="232" width="90" height="44" rx="5"/><text class="v" x="78" y="262">1</text>
+<rect class="f" x="130" y="232" width="90" height="44" rx="5"/><text class="v" x="168" y="262">2</text>
+<rect class="f" x="220" y="232" width="90" height="44" rx="5"/><text class="v" x="258" y="262">3</text>
+<rect class="f" x="310" y="232" width="90" height="44" rx="5"/><text class="v" x="348" y="262">4</text>
+<rect class="f" x="400" y="232" width="90" height="44" rx="5"/><text class="v" x="438" y="262">5</text>
+<rect class="f" x="490" y="232" width="90" height="44" rx="5"/><text class="v" x="528" y="262">6</text>
+</g>
+<path class="dash" d="M310 226 L310 290"/>
+<text class="m" x="318" y="303">row 1 starts at index 3</text>
+<text class="m" x="40" y="326">offset = (row × 3 + column) × 4 bytes</text>
+</svg></div><p class="fig-hint">Scroll the diagram sideways →</p><figcaption><b>Figure 3.</b> Six <code>int</code>s in row-major order. <code>m[1][0]</code> is element number 3, immediately after the end of row 0.</figcaption></figure><div class="call key"><b class="lab">Passing a 2-D array</b><p>The parameter must repeat the column count: <code>void show(int m[][3], int rows)</code>. The first dimension may be omitted because it is not part of the element type; the second cannot, because it determines the stride. In an exam, writing <code>int m[][]</code> is a compile error.</p></div><div class="call pit"><b class="lab">Row and column limits are different</b><p><code>m[2][3]</code> has valid rows 0–1 and columns 0–2. Swapping the loop bounds often still compiles and reads adjacent memory. The compiler cannot save you; name the constants <code>ROWS</code> and <code>COLS</code> and use them consistently.</p></div><div class="trace"><table><caption>Addresses for <code>int m[2][3]</code> (4-byte ints, base 1000)</caption><thead><tr><th>Element</th><th>Row</th><th>Column</th><th>Offset</th><th>Address</th></tr></thead><tbody><tr><td><code>m[0][0]</code></td><td>0</td><td>0</td><td>0</td><td>1000</td></tr><tr><td><code>m[0][2]</code></td><td>0</td><td>2</td><td>8</td><td>1008</td></tr><tr><td><code>m[1][0]</code></td><td>1</td><td>0</td><td>12</td><td>1012</td></tr><tr><td><code>m[1][2]</code></td><td>1</td><td>2</td><td>20</td><td>1020</td></tr></tbody></table></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>How many elements does <code>int m[3][4]</code> have, and how many bytes?<details class="qa"><summary>Answer</summary><div><p>12 elements; 48 bytes if <code>int</code> is 4 bytes. <code>sizeof m</code> gives the whole block.</p></div></details></li><li>Which is the valid last element of <code>int m[3][4]</code>?<details class="qa"><summary>Answer</summary><div><p><code>m[2][3]</code> — rows 0–2, columns 0–3.</p></div></details></li><li>Why can the first dimension be omitted in a parameter but not the second?<details class="qa"><summary>Answer</summary><div><p>The second dimension is part of the element type — it sets the stride used to find <code>m[r][c]</code>. The first dimension only says how many rows the caller has.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u4s4" data-sid="u4s4" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S4</b> 50 min</p>
+<h2>Row sums, column sums and traversal</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Choose the loop order that matches the aggregate, and reset the accumulator at the right level.</span></p>
+<p>Once the data is a matrix, “sum each row” and “sum each column” are two different traversals. A row sum keeps one accumulator and walks columns; a column sum resets the accumulator and walks rows for each column.</p><figure class="code"><div class="cap"><b>matrix2.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">int</span> m[<span class="tok-num">3</span>][<span class="tok-num">3</span>] = {{<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">3</span>}, {<span class="tok-num">4</span>, <span class="tok-num">5</span>, <span class="tok-num">6</span>}, {<span class="tok-num">7</span>, <span class="tok-num">8</span>, <span class="tok-num">9</span>}};
+
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> r = <span class="tok-num">0</span>; r &lt; <span class="tok-num">3</span>; r++) {
+        <span class="tok-ty">int</span> row = <span class="tok-num">0</span>;
+        <span class="tok-kw">for</span> (<span class="tok-ty">int</span> c = <span class="tok-num">0</span>; c &lt; <span class="tok-num">3</span>; c++) row += m[r][c];
+        <span class="tok-fn">printf</span>(<span class="tok-str">"row %d sum = %2d\n"</span>, r, row);
+    }
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> c = <span class="tok-num">0</span>; c &lt; <span class="tok-num">3</span>; c++) {
+        <span class="tok-ty">int</span> col = <span class="tok-num">0</span>;
+        <span class="tok-kw">for</span> (<span class="tok-ty">int</span> r = <span class="tok-num">0</span>; r &lt; <span class="tok-num">3</span>; r++) col += m[r][c];
+        <span class="tok-fn">printf</span>(<span class="tok-str">"col %d sum = %2d\n"</span>, c, col);
+    }
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>row 0 sum =  6
+row 1 sum = 15
+row 2 sum = 24
+col 0 sum = 12
+col 1 sum = 15
+col 2 sum = 18</pre></div><p>Notice where the accumulator is declared. For row sums it lives <em>outside</em> the inner loop but inside the outer one, so it resets for each row. For column sums the loops are swapped and the accumulator resets for each column. Moving the declaration one level too far out gives a running total instead of per-row totals.</p><div class="tw"><table class=""><caption>Which loop is outer?</caption><thead><tr><th>Task</th><th>Outer</th><th>Inner</th><th>Accumulator reset</th></tr></thead><tbody><tr><td>row sums</td><td>rows</td><td>columns</td><td>once per row</td></tr><tr><td>column sums</td><td>columns</td><td>rows</td><td>once per column</td></tr><tr><td>total</td><td>rows</td><td>columns</td><td>never (one total)</td></tr><tr><td>transpose</td><td>rows</td><td>columns</td><td>not applicable</td></tr><tr><td>search a value</td><td>rows</td><td>columns</td><td>return when found</td></tr></tbody></table></div><div class="call key"><b class="lab">Read the indices aloud</b><p><code>m[r][c]</code> is “row r, column c”. If you cannot say the sentence, the loop order is probably wrong. This is also the fastest way to mark your own answer: read each access as a coordinate.</p></div><div class="call pit"><b class="lab">A square matrix hides bugs</b><p>With 3 × 3, swapping rows and columns changes nothing structurally and often gives the same total. Test with a non-square matrix such as 2 × 3 so a wrong index is visible immediately.</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>What are the row sums and column sums of the matrix above?<details class="qa"><summary>Answer</summary><div><p>Rows: 6, 15, 24. Columns: 12, 15, 18. The middle row and middle column happen to share 15.</p></div></details></li><li>Why does the column-sum loop put columns outside?<details class="qa"><summary>Answer</summary><div><p>Each column is one task. The outer loop selects the column, and the inner loop visits every row of that column. Doing it the other way would require an array of accumulators.</p></div></details></li><li>Write the condition to visit only the main diagonal.<details class="qa"><summary>Answer</summary><div><p><code>if (r == c)</code> inside the traversal. For the anti-diagonal, <code>r + c == n - 1</code>.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u4s5" data-sid="u4s5" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S5</b> 50 min</p>
+<h2>Transpose: exchanging rows and columns</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Move each element to its mirrored position and keep the destination dimensions straight.</span></p>
+<p>The transpose of an <code>m × n</code> matrix is an <code>n × m</code> matrix with rows and columns exchanged: <code>t[c][r] = a[r][c]</code>. For a non-square matrix you need a second array; for a square one you can swap in place.</p><figure class="code"><div class="cap"><b>transpose.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">int</span> a[<span class="tok-num">2</span>][<span class="tok-num">3</span>] = {{<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">3</span>}, {<span class="tok-num">4</span>, <span class="tok-num">5</span>, <span class="tok-num">6</span>}};
+    <span class="tok-ty">int</span> t[<span class="tok-num">3</span>][<span class="tok-num">2</span>];
+
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> r = <span class="tok-num">0</span>; r &lt; <span class="tok-num">2</span>; r++)
+        <span class="tok-kw">for</span> (<span class="tok-ty">int</span> c = <span class="tok-num">0</span>; c &lt; <span class="tok-num">3</span>; c++)
+            t[c][r] = a[r][c];
+
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> r = <span class="tok-num">0</span>; r &lt; <span class="tok-num">3</span>; r++) {
+        <span class="tok-kw">for</span> (<span class="tok-ty">int</span> c = <span class="tok-num">0</span>; c &lt; <span class="tok-num">2</span>; c++) <span class="tok-fn">printf</span>(<span class="tok-str">"%3d"</span>, t[r][c]);
+        <span class="tok-fn">printf</span>(<span class="tok-str">"\n"</span>);
+    }
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>  1  4
+  2  5
+  3  6</pre></div><p>The single assignment is the whole algorithm. The output loop then uses the transposed dimensions: three rows and two columns. If it still used <code>r &lt; 2, c &lt; 3</code>, it would print the original matrix and the bug would look like “transpose does nothing”.</p><div class="trace"><table><caption>Transposing a 2 × 3 matrix</caption><thead><tr><th>Source</th><th>Value</th><th>Destination</th><th>Position</th></tr></thead><tbody><tr><td><code>a[0][0]</code></td><td>1</td><td><code>t[0][0]</code></td><td>row 0, col 0</td></tr><tr><td><code>a[0][1]</code></td><td>2</td><td><code>t[1][0]</code></td><td>row 1, col 0</td></tr><tr><td><code>a[0][2]</code></td><td>3</td><td><code>t[2][0]</code></td><td>row 2, col 0</td></tr><tr><td><code>a[1][0]</code></td><td>4</td><td><code>t[0][1]</code></td><td>row 0, col 1</td></tr></tbody></table></div><div class="call note"><b class="lab">Square matrix, in place</b><p>For an <code>n × n</code> matrix, swap <code>a[r][c]</code> with <code>a[c][r]</code> for <code>c &gt; r</code>. Visiting only the upper triangle avoids swapping every pair twice and returning to the original.</p></div><div class="call pit"><b class="lab">Declaring the destination with the source dimensions</b><p><code>int t[2][3]</code> cannot hold a 3 × 2 transpose; the last write is out of bounds. The destination's dimensions are the source's, reversed. This is worth writing on paper before coding.</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>What are the dimensions of the transpose of a 4 × 7 matrix?<details class="qa"><summary>Answer</summary><div><p>7 × 4.</p></div></details></li><li>Write the loop that transposes a square matrix in place.<details class="qa"><summary>Answer</summary><div><p><code>for (int r = 0; r &lt; n; r++) for (int c = r + 1; c &lt; n; c++) { int t = a[r][c]; a[r][c] = a[c][r]; a[c][r] = t; }</code>. Starting at <code>r + 1</code> visits each pair once.</p></div></details></li><li>Why is the assignment <code>t[c][r] = a[r][c]</code> rather than <code>t[r][c] = a[c][r]</code>?<details class="qa"><summary>Answer</summary><div><p>Both describe the same exchange if the loop bounds are swapped, but the destination indices must be <code>[c][r]</code> because the destination has the reversed shape. Using <code>t[r][c]</code> writes outside a 3 × 2 array when <code>r</code> reaches 2.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u4s6" data-sid="u4s6" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S6</b> 50 min</p>
+<h2>Matrix multiplication</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Write the triple loop from the definition, and check dimensions before coding.</span></p>
+<p>Matrix multiplication is the canonical triple loop. Each output element <code>c[i][j]</code> is the dot product of row <code>i</code> of the left matrix and column <code>j</code> of the right one.</p><figure class="code"><div class="cap"><b>matmul.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">int</span> a[<span class="tok-num">2</span>][<span class="tok-num">2</span>] = {{<span class="tok-num">1</span>, <span class="tok-num">2</span>}, {<span class="tok-num">3</span>, <span class="tok-num">4</span>}};
+    <span class="tok-ty">int</span> b[<span class="tok-num">2</span>][<span class="tok-num">2</span>] = {{<span class="tok-num">5</span>, <span class="tok-num">6</span>}, {<span class="tok-num">7</span>, <span class="tok-num">8</span>}};
+    <span class="tok-ty">int</span> c[<span class="tok-num">2</span>][<span class="tok-num">2</span>] = {{<span class="tok-num">0</span>, <span class="tok-num">0</span>}, {<span class="tok-num">0</span>, <span class="tok-num">0</span>}};
+
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> i = <span class="tok-num">0</span>; i &lt; <span class="tok-num">2</span>; i++)
+        <span class="tok-kw">for</span> (<span class="tok-ty">int</span> j = <span class="tok-num">0</span>; j &lt; <span class="tok-num">2</span>; j++)
+            <span class="tok-kw">for</span> (<span class="tok-ty">int</span> k = <span class="tok-num">0</span>; k &lt; <span class="tok-num">2</span>; k++)
+                c[i][j] += a[i][k] * b[k][j];
+
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> i = <span class="tok-num">0</span>; i &lt; <span class="tok-num">2</span>; i++) {
+        <span class="tok-kw">for</span> (<span class="tok-ty">int</span> j = <span class="tok-num">0</span>; j &lt; <span class="tok-num">2</span>; j++) <span class="tok-fn">printf</span>(<span class="tok-str">"%4d"</span>, c[i][j]);
+        <span class="tok-fn">printf</span>(<span class="tok-str">"\n"</span>);
+    }
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>  19  22
+  43  50</pre></div><p>The order of the three loops matters for performance but not for the result. <code>i</code> and <code>j</code> select the output cell; <code>k</code> walks the shared dimension. The accumulator <code>c[i][j]</code> starts at zero and is written once per <code>(i, j)</code> pair — not once per <code>k</code>.</p><div class="trace"><table><caption>Computing <code>c[1][0]</code></caption><thead><tr><th>k</th><th><code>a[1][k]</code></th><th><code>b[k][0]</code></th><th>Product</th><th><code>c[1][0]</code></th></tr></thead><tbody><tr><td>0</td><td>3</td><td>5</td><td>15</td><td>15</td></tr><tr><td>1</td><td>4</td><td>7</td><td>28</td><td>43</td></tr></tbody></table></div><div class="tw"><table class=""><caption>Dimension rule</caption><thead><tr><th>Left</th><th>Right</th><th>Result</th><th>Allowed?</th></tr></thead><tbody><tr><td>2 × 3</td><td>3 × 4</td><td>2 × 4</td><td>yes — inner dimensions match</td></tr><tr><td>2 × 3</td><td>2 × 4</td><td>—</td><td>no — 3 ≠ 2</td></tr><tr><td>3 × 1</td><td>1 × 3</td><td>3 × 3</td><td>yes — outer product</td></tr><tr><td>1 × 3</td><td>3 × 1</td><td>1 × 1</td><td>yes — dot product</td></tr></tbody></table></div><div class="call key"><b class="lab">Three loops, three jobs</b><p>Outer <code>i</code>: which row of the answer. Middle <code>j</code>: which column. Inner <code>k</code>: accumulate the products. If you can say that sentence, you can write the loops in any exam.</p></div><div class="call pit"><b class="lab">Reusing an output matrix without clearing it</b><p>If <code>c</code> contains old values, <code>+=</code> adds to them. Initialise the result to zero, either with <code>{{0}}</code> or with a clearing loop. This is the matrix equivalent of forgetting <code>sum = 0</code>.</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>Compute <code>c[0][1]</code> for the matrices above.<details class="qa"><summary>Answer</summary><div><p><code>1×6 + 2×8 = 22</code>.</p></div></details></li><li>How many scalar multiplications does a 3 × 3 times 3 × 3 product perform?<details class="qa"><summary>Answer</summary><div><p>27 — nine output cells, each a dot product of length three. In general <code>m × n × p</code>.</p></div></details></li><li>What goes wrong if the inner loop uses <code>k &lt; 3</code> for 2 × 2 matrices?<details class="qa"><summary>Answer</summary><div><p>It reads <code>a[i][2]</code> and <code>b[2][j]</code>, both out of bounds. The result is garbage or a crash. The inner bound must equal the shared dimension, 2.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u4s7" data-sid="u4s7" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S7</b> 50 min</p>
+<h2>Bubble sort</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Sort by adjacent swaps, shrink the range each pass, and exit early when the work is done.</span></p>
+<p>Bubble sort repeatedly compares adjacent elements and swaps them when they are out of order. After pass 1 the largest element is in place; after pass 2 the second largest is in place, and so on. The shrinking inner bound is the optimisation that makes the name honest.</p><figure class="code"><div class="cap"><b>bubble.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">int</span> a[<span class="tok-num">8</span>] = {<span class="tok-num">5</span>, <span class="tok-num">1</span>, <span class="tok-num">4</span>, <span class="tok-num">2</span>, <span class="tok-num">8</span>, <span class="tok-num">0</span>, <span class="tok-num">2</span>, <span class="tok-num">9</span>};
+    <span class="tok-ty">int</span> n = <span class="tok-num">8</span>;
+
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> pass = <span class="tok-num">0</span>; pass &lt; n - <span class="tok-num">1</span>; pass++) {
+        <span class="tok-ty">int</span> swapped = <span class="tok-num">0</span>;
+        <span class="tok-kw">for</span> (<span class="tok-ty">int</span> i = <span class="tok-num">0</span>; i &lt; n - <span class="tok-num">1</span> - pass; i++) {
+            <span class="tok-kw">if</span> (a[i] &gt; a[i + <span class="tok-num">1</span>]) {
+                <span class="tok-ty">int</span> t = a[i];
+                a[i] = a[i + <span class="tok-num">1</span>];
+                a[i + <span class="tok-num">1</span>] = t;
+                swapped = <span class="tok-num">1</span>;
+            }
+        }
+        <span class="tok-fn">printf</span>(<span class="tok-str">"pass %d:"</span>, pass + <span class="tok-num">1</span>);
+        <span class="tok-kw">for</span> (<span class="tok-ty">int</span> i = <span class="tok-num">0</span>; i &lt; n; i++) <span class="tok-fn">printf</span>(<span class="tok-str">" %d"</span>, a[i]);
+        <span class="tok-fn">printf</span>(<span class="tok-str">"\n"</span>);
+        <span class="tok-kw">if</span> (!swapped) <span class="tok-kw">break</span>;
+    }
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>pass 1: 1 4 2 5 0 2 8 9
+pass 2: 1 2 4 0 2 5 8 9
+pass 3: 1 2 0 2 4 5 8 9
+pass 4: 1 0 2 2 4 5 8 9
+pass 5: 0 1 2 2 4 5 8 9
+pass 6: 0 1 2 2 4 5 8 9</pre></div><p>The <code>swapped</code> flag is not decoration. If a pass makes no swaps, the array is already sorted and further passes are wasted. With the flag, an already-sorted array finishes in one pass — the best case, O(n).</p><div class="trace"><table><caption>Why the largest value reaches the end in pass 1</caption><thead><tr><th>Comparison</th><th>Action</th><th>Array tail</th></tr></thead><tbody><tr><td>5 &gt; 1</td><td>swap</td><td>1 5 4 2 8 0 2 9</td></tr><tr><td>5 &gt; 4</td><td>swap</td><td>1 4 5 2 8 0 2 9</td></tr><tr><td>5 &gt; 2</td><td>swap</td><td>1 4 2 5 8 0 2 9</td></tr><tr><td>5 &gt; 8</td><td>no swap</td><td>… 5 8 0 2 9</td></tr><tr><td>8 &gt; 0</td><td>swap</td><td>… 5 0 8 2 9</td></tr><tr><td>8 &gt; 2</td><td>swap</td><td>… 5 0 2 8 9</td></tr><tr><td>8 &gt; 9</td><td>no swap</td><td>… 5 0 2 8 9 — 9 is home</td></tr></tbody></table></div><div class="tw"><table class=""><caption>Cost of bubble sort</caption><thead><tr><th>Case</th><th>Passes</th><th>Comparisons</th><th>Complexity</th></tr></thead><tbody><tr><td>already sorted (with flag)</td><td>1</td><td><code>n - 1</code></td><td>O(n)</td></tr><tr><td>reverse sorted</td><td><code>n - 1</code></td><td><code>n(n-1)/2</code></td><td>O(n²)</td></tr><tr><td>random</td><td>about <code>n</code></td><td>about <code>n²/2</code></td><td>O(n²)</td></tr><tr><td>extra memory</td><td>—</td><td>—</td><td>O(1) — sorts in place</td></tr></tbody></table></div><div class="call key"><b class="lab">State the invariant</b><p>After pass <code>p</code>, the last <code>p</code> elements are in their final positions. That is why the inner loop can stop at <code>n - 1 - pass</code>. An invariant is the difference between code that happens to work and code you can defend.</p></div><div class="call pit"><b class="lab">The off-by-one in the inner bound</b><p>Looping to <code>n - 1</code> compares <code>a[n-1]</code> with <code>a[n]</code> — one past the end. The correct last comparison index is <code>n - 2</code>, which is exactly what <code>i &lt; n - 1 - pass</code> gives when <code>pass = 0</code>.</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>4 questions</span></div><ol><li>How many passes does bubble sort need in the worst case for <code>n = 8</code>?<details class="qa"><summary>Answer</summary><div><p>Seven. After seven passes, seven elements are in place and the eighth must be too. The outer loop is <code>pass &lt; n - 1</code>.</p></div></details></li><li>What does the <code>swapped</code> flag change?<details class="qa"><summary>Answer</summary><div><p>It allows an early exit when a whole pass makes no swaps. Without it, an already sorted array still costs O(n²) comparisons.</p></div></details></li><li>Is bubble sort stable?<details class="qa"><summary>Answer</summary><div><p>Yes, as written: equal elements are never swapped because the comparison is strictly <code>&gt;</code>. Stability matters when records have equal keys but a meaningful original order.</p></div></details></li><li>Why is the inner bound <code>n - 1 - pass</code> rather than <code>n - 1</code>?<details class="qa"><summary>Answer</summary><div><p>Each pass fixes one more element at the end, so those elements no longer need comparing. Shrinking the range also prevents re-examining the sorted tail.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u4s8" data-sid="u4s8" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S8</b> 50 min</p>
+<h2>Binary search</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Halve the range each step, and keep the boundaries exactly one element apart.</span></p>
+<p>Binary search works only on sorted data, and it is dramatically faster than linear search. Each comparison halves the remaining range: 1,000 elements need at most 10 checks; a million need about 20.</p><figure class="code"><div class="cap"><b>binary.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">int</span> a[<span class="tok-num">10</span>] = {<span class="tok-num">2</span>, <span class="tok-num">5</span>, <span class="tok-num">8</span>, <span class="tok-num">12</span>, <span class="tok-num">16</span>, <span class="tok-num">23</span>, <span class="tok-num">38</span>, <span class="tok-num">56</span>, <span class="tok-num">72</span>, <span class="tok-num">91</span>};
+    <span class="tok-ty">int</span> keys[<span class="tok-num">2</span>] = {<span class="tok-num">23</span>, <span class="tok-num">50</span>};
+
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> k = <span class="tok-num">0</span>; k &lt; <span class="tok-num">2</span>; k++) {
+        <span class="tok-ty">int</span> key = keys[k], low = <span class="tok-num">0</span>, high = <span class="tok-num">9</span>, found = -<span class="tok-num">1</span>, steps = <span class="tok-num">0</span>;
+        <span class="tok-kw">while</span> (low &lt;= high) {
+            <span class="tok-ty">int</span> mid = (low + high) / <span class="tok-num">2</span>;
+            steps++;
+            <span class="tok-kw">if</span> (a[mid] == key) { found = mid; <span class="tok-kw">break</span>; }
+            <span class="tok-kw">if</span> (a[mid] &lt; key) low = mid + <span class="tok-num">1</span>;
+            <span class="tok-kw">else</span> high = mid - <span class="tok-num">1</span>;
+        }
+        <span class="tok-fn">printf</span>(<span class="tok-str">"key %2d -&gt; index %2d in %d steps\n"</span>, key, found, steps);
+    }
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>key 23 -&gt; index  5 in 3 steps
+key 50 -&gt; index -1 in 4 steps</pre></div><div class="trace"><table><caption>Searching for 23</caption><thead><tr><th>low</th><th>high</th><th>mid</th><th>a[mid]</th><th>Action</th></tr></thead><tbody><tr><td>0</td><td>9</td><td>4</td><td>16</td><td>too small → low = 5</td></tr><tr><td>5</td><td>9</td><td>7</td><td>56</td><td>too large → high = 6</td></tr><tr><td>5</td><td>6</td><td>5</td><td>23</td><td>found at 5</td></tr></tbody></table></div><div class="trace"><table><caption>Searching for 50 (absent)</caption><thead><tr><th>low</th><th>high</th><th>mid</th><th>a[mid]</th><th>Action</th></tr></thead><tbody><tr><td>0</td><td>9</td><td>4</td><td>16</td><td>low = 5</td></tr><tr><td>5</td><td>9</td><td>7</td><td>56</td><td>high = 6</td></tr><tr><td>5</td><td>6</td><td>5</td><td>23</td><td>low = 6</td></tr><tr><td>6</td><td>6</td><td>6</td><td>38</td><td>low = 7 → loop ends</td></tr></tbody></table></div><div class="tw"><table class=""><caption>Linear versus binary search</caption><thead><tr><th></th><th>Linear</th><th>Binary</th></tr></thead><tbody><tr><td>requires sorted data</td><td>no</td><td>yes</td></tr><tr><td>comparisons in the worst case</td><td><code>n</code></td><td><code>⌈log₂ n⌉ + 1</code></td></tr><tr><td>1,000 elements</td><td>1,000</td><td>about 10</td></tr><tr><td>1,000,000 elements</td><td>1,000,000</td><td>about 20</td></tr><tr><td>correct on unsorted data</td><td>yes</td><td>no — silently wrong</td></tr></tbody></table></div><div class="call pit"><b class="lab">The three classic binary-search bugs</b><p>(1) <code>low = mid</code> instead of <code>mid + 1</code> — the range may not shrink and the loop hangs. (2) <code>while (low &lt; high)</code> — the last remaining element is never checked. (3) Searching unsorted data — the halving argument is false and the answer is arbitrary.</p></div><div class="call note"><b class="lab">Overflow-safe midpoint</b><p><code>(low + high) / 2</code> can overflow for enormous arrays. The standard fix is <code>low + (high - low) / 2</code>. On a 10-element classroom array it does not matter; the habit does.</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>How many comparisons does binary search need for 1,024 sorted elements in the worst case?<details class="qa"><summary>Answer</summary><div><p>Eleven — <code>log₂ 1024 = 10</code> halvings, plus the final comparison. The exact count depends on the implementation, but it is logarithmic.</p></div></details></li><li>Why can binary search not be used on the unsorted array from the bubble-sort session?<details class="qa"><summary>Answer</summary><div><p>It discards half the data based on one comparison. That is only valid if the data is ordered, so “too small” guarantees the answer is to the right. Unsorted, the discarded half may contain the key.</p></div></details></li><li>What does the function return when the key is smaller than every element?<details class="qa"><summary>Answer</summary><div><p>−1. <code>high</code> becomes −1 and the loop ends without a match.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u4s9" data-sid="u4s9" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S9</b> 50 min</p>
+<h2>break, continue and early exits</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Leave a loop or skip an iteration on purpose — and know which loop you are leaving.</span></p>
+<p><code>break</code> leaves the nearest enclosing loop or <code>switch</code>. <code>continue</code> skips the rest of the current iteration and goes to the next test. Used deliberately, they simplify search and filtering; used casually, they hide the loop's exit condition.</p><figure class="code"><div class="cap"><b>breakcont.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">int</span> a[<span class="tok-num">8</span>] = {<span class="tok-num">4</span>, -<span class="tok-num">1</span>, <span class="tok-num">7</span>, -<span class="tok-num">3</span>, <span class="tok-num">9</span>, <span class="tok-num">2</span>, -<span class="tok-num">5</span>, <span class="tok-num">6</span>};
+    <span class="tok-ty">int</span> sum = <span class="tok-num">0</span>, found = -<span class="tok-num">1</span>;
+
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> i = <span class="tok-num">0</span>; i &lt; <span class="tok-num">8</span>; i++) {
+        <span class="tok-kw">if</span> (a[i] &lt; <span class="tok-num">0</span>) <span class="tok-kw">continue</span>;       <span class="tok-cm">/* skip negatives */</span>
+        sum += a[i];
+        <span class="tok-kw">if</span> (a[i] == <span class="tok-num">9</span>) {              <span class="tok-cm">/* stop at the first 9 */</span>
+            found = i;
+            <span class="tok-kw">break</span>;
+        }
+    }
+    <span class="tok-fn">printf</span>(<span class="tok-str">"sum before 9 = %d, found at %d\n"</span>, sum, found);
+
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> r = <span class="tok-num">0</span>; r &lt; <span class="tok-num">3</span>; r++) {
+        <span class="tok-kw">for</span> (<span class="tok-ty">int</span> c = <span class="tok-num">0</span>; c &lt; <span class="tok-num">3</span>; c++) {
+            <span class="tok-kw">if</span> (c == <span class="tok-num">1</span>) <span class="tok-kw">break</span>;        <span class="tok-cm">/* leaves only the inner loop */</span>
+            <span class="tok-fn">printf</span>(<span class="tok-str">"(%d,%d) "</span>, r, c);
+        }
+    }
+    <span class="tok-fn">printf</span>(<span class="tok-str">"\n"</span>);
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>sum before 9 = 20, found at 4
+(0,0) (1,0) (2,0) </pre></div><p>The first loop visits 4, skips −1, adds 7, skips −3, adds 9 and stops. The sum is 20, not 35: the later 2 and 6 are never reached. The second loop prints only column 0 for each row, because <code>break</code> ends the inner loop and the outer loop continues.</p><div class="tw"><table class=""><caption>What each statement affects</caption><thead><tr><th>Statement</th><th>Effect</th><th>Where control goes</th></tr></thead><tbody><tr><td><code>break</code></td><td>exit the nearest loop or switch</td><td>after that construct</td></tr><tr><td><code>continue</code></td><td>skip to the next iteration</td><td>the loop's update/test</td></tr><tr><td><code>return</code></td><td>exit the whole function</td><td>the caller</td></tr><tr><td><code>goto</code></td><td>jump to a label</td><td>avoid while learning</td></tr></tbody></table></div><div class="call key"><b class="lab">Use them to express an early answer</b><p>“Stop as soon as you find it” is exactly <code>break</code>. “Ignore invalid records” is exactly <code>continue</code>. Both make the common path read top to bottom. The anti-pattern is a loop whose real condition is buried in five scattered breaks.</p></div><div class="call pit"><b class="lab"><code>break</code> does not leave two loops</b><p>In a nested loop it exits the inner one only. To leave both, use a flag checked by the outer loop, or return from the function. A <code>goto</code> also works; a flag is usually clearer for beginners.</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>What is the sum in the first loop if the <code>break</code> is removed?<details class="qa"><summary>Answer</summary><div><p>4 + 7 + 9 + 2 + 6 = 28. The <code>continue</code> still skips the three negatives.</p></div></details></li><li>How many times does <code>printf("(%d,%d) ", r, c)</code> run in the nested example?<details class="qa"><summary>Answer</summary><div><p>Three — once per row, at column 0. <code>break</code> ends the inner loop before column 1 every time.</p></div></details></li><li>Rewrite the search loop without <code>break</code>.<details class="qa"><summary>Answer</summary><div><p>Add <code>found == -1</code> to the loop condition and stop adding once found. It works, but the intent is less direct; <code>break</code> is the honest expression of “stop here”.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u4s10" data-sid="u4s10" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S10</b> 50 min</p>
+<h2>Recursion versus iteration: factorial</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Compare two correct solutions by memory, clarity and failure modes.</span></p>
+<p>Factorial has two natural implementations. The recursive one matches the definition <code>n! = n × (n−1)!</code>; the iterative one keeps a running product. Both are correct, both are O(n) in time, but they differ in memory and in what happens when <code>n</code> is large.</p><figure class="code"><div class="cap"><b>recuriter.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">long</span> <span class="tok-ty">long</span> fact_iter(<span class="tok-ty">int</span> n) {
+    <span class="tok-ty">long</span> <span class="tok-ty">long</span> r = <span class="tok-num">1</span>;
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> i = <span class="tok-num">2</span>; i &lt;= n; i++) r *= i;
+    <span class="tok-kw">return</span> r;
+}
+
+<span class="tok-ty">long</span> <span class="tok-ty">long</span> fact_rec(<span class="tok-ty">int</span> n) {
+    <span class="tok-kw">if</span> (n &lt;= <span class="tok-num">1</span>) <span class="tok-kw">return</span> <span class="tok-num">1</span>;
+    <span class="tok-kw">return</span> n * fact_rec(n - <span class="tok-num">1</span>);
+}
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-ty">int</span> ns[<span class="tok-num">3</span>] = {<span class="tok-num">5</span>, <span class="tok-num">10</span>, <span class="tok-num">20</span>};
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> i = <span class="tok-num">0</span>; i &lt; <span class="tok-num">3</span>; i++) {
+        <span class="tok-ty">int</span> n = ns[i];
+        <span class="tok-fn">printf</span>(<span class="tok-str">"%2d! iter = %lld, rec = %lld\n"</span>,
+               n, fact_iter(n), fact_rec(n));
+    }
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre> 5! iter = 120, rec = 120
+10! iter = 3628800, rec = 3628800
+20! iter = 2432902008176640000, rec = 2432902008176640000</pre></div><div class="tw"><table class=""><caption>Two implementations of the same function</caption><thead><tr><th>Question</th><th>Iterative</th><th>Recursive</th></tr></thead><tbody><tr><td>time</td><td>O(n)</td><td>O(n)</td></tr><tr><td>extra memory</td><td>O(1)</td><td>O(n) stack frames</td></tr><tr><td>reads like the definition?</td><td>no</td><td>yes</td></tr><tr><td>risk at large n</td><td>integer overflow</td><td>stack overflow, then integer overflow</td></tr><tr><td>easy to make iterative?</td><td>already is</td><td>often yes — this one is a loop</td></tr></tbody></table></div><p>The recursive version is not slower in big-O terms, but it uses a frame per call. <code>fact_rec(100000)</code> would overflow the stack long before it overflowed <code>long long</code>. The iterative version would simply compute a wrong (overflowed) number in constant memory.</p><div class="call key"><b class="lab">Tail recursion is still recursion in C</b><p>C does not guarantee tail-call optimisation. A function whose last action is a recursive call may still consume a frame per call. Do not assume the compiler will turn recursion into a loop; write the loop when depth is unbounded.</p></div><div class="call pit"><b class="lab">Overflow is silent</b><p><code>fact_iter(21)</code> overflows <code>long long</code>; the program prints a plausible negative or wrapped value. If the domain can exceed the type, check before multiplying or use a big-integer library. The same warning applies to the recursive version.</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>3 questions</span></div><ol><li>Which version uses more memory, and why?<details class="qa"><summary>Answer</summary><div><p>The recursive one: each pending call keeps a stack frame until the base case returns. The iterative version uses a fixed number of locals.</p></div></details></li><li>Is the recursive factorial tail-recursive?<details class="qa"><summary>Answer</summary><div><p>No. The multiplication by <code>n</code> happens after the recursive call returns, so the frame must stay alive. A tail-recursive version would pass an accumulator: <code>fact(n, acc)</code>.</p></div></details></li><li>Rewrite <code>fact_rec</code> with an accumulator and say whether C guarantees constant stack.<details class="qa"><summary>Answer</summary><div><p><code>long long f(int n, long long acc){ return n &lt;= 1 ? acc : f(n - 1, n * acc); }</code>. C does <em>not</em> guarantee tail-call elimination, so the guarantee is compiler-specific.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u4s11" data-sid="u4s11" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S11</b> 50 min</p>
+<h2>Fibonacci: the cost of a definition</h2>
+</header>
+<p class="goal"><b>Goal</b><span>See exponential blow-up in real call counts, and replace it with a linear loop.</span></p>
+<p>Fibonacci turns the comparison from a tie into a rout. The recursive definition is beautiful and exponentially slow; the iterative version is three variables and linear. This is the session where “correct” stops being the only criterion.</p><figure class="code"><div class="cap"><b>fib3.c</b><button type="button" aria-label="Copy this program">Copy</button></div><pre><code><span class="tok-pp">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-ty">long</span> <span class="tok-ty">long</span> calls = <span class="tok-num">0</span>;
+
+<span class="tok-ty">long</span> <span class="tok-ty">long</span> fib_rec(<span class="tok-ty">int</span> n) {
+    calls++;
+    <span class="tok-kw">if</span> (n &lt; <span class="tok-num">2</span>) <span class="tok-kw">return</span> n;
+    <span class="tok-kw">return</span> fib_rec(n - <span class="tok-num">1</span>) + fib_rec(n - <span class="tok-num">2</span>);
+}
+
+<span class="tok-ty">long</span> <span class="tok-ty">long</span> fib_iter(<span class="tok-ty">int</span> n) {
+    <span class="tok-kw">if</span> (n &lt; <span class="tok-num">2</span>) <span class="tok-kw">return</span> n;
+    <span class="tok-ty">long</span> <span class="tok-ty">long</span> a = <span class="tok-num">0</span>, b = <span class="tok-num">1</span>, c = <span class="tok-num">0</span>;
+    <span class="tok-kw">for</span> (<span class="tok-ty">int</span> i = <span class="tok-num">2</span>; i &lt;= n; i++) {
+        c = a + b;
+        a = b;
+        b = c;
+    }
+    <span class="tok-kw">return</span> c;
+}
+
+<span class="tok-ty">int</span> main(<span class="tok-ty">void</span>) {
+    <span class="tok-fn">printf</span>(<span class="tok-str">"iter fib(30) = %lld\n"</span>, fib_iter(<span class="tok-num">30</span>));
+    <span class="tok-fn">printf</span>(<span class="tok-str">"iter fib(50) = %lld\n"</span>, fib_iter(<span class="tok-num">50</span>));
+
+    calls = <span class="tok-num">0</span>;
+    <span class="tok-ty">long</span> <span class="tok-ty">long</span> r = fib_rec(<span class="tok-num">20</span>);
+    <span class="tok-fn">printf</span>(<span class="tok-str">"rec  fib(20) = %lld, calls = %lld\n"</span>, r, calls);
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre></figure><div class="out"><b>Output</b><pre>iter fib(30) = 832040
+iter fib(50) = 12586269025
+rec  fib(20) = 6765, calls = 21891</pre></div><p>Twenty is small enough for the recursive version to finish, and it still makes 21,891 calls to compute a number that fits in a <code>long long</code>. The iterative version reaches <code>fib(50)</code> in fifty steps.</p><div class="tw"><table class=""><caption>The growth, concretely</caption><thead><tr><th>n</th><th>Recursive calls</th><th>Iterative steps</th><th>Ratio</th></tr></thead><tbody><tr><td>10</td><td>177</td><td>10</td><td>about 18×</td></tr><tr><td>20</td><td>21,891</td><td>20</td><td>about 1,000×</td></tr><tr><td>30</td><td>2,692,537</td><td>30</td><td>about 90,000×</td></tr><tr><td>40</td><td>331,160,281</td><td>40</td><td>about 8,000,000×</td></tr></tbody></table></div><div class="call key"><b class="lab">Overlapping subproblems</b><p><code>fib_rec(5)</code> computes <code>fib(3)</code> twice and <code>fib(2)</code> three times. The work is duplicated, not shared. Memoisation — storing each answer the first time — reduces the cost to O(n) but needs storage. Iteration gets the same result with two variables because each value depends only on the previous two.</p></div><div class="call note"><b class="lab">Why the recursive version is still worth studying</b><p>It is the clearest statement of the definition, and the call tree is a perfect example of exponential growth. Understanding why it is slow is more valuable than memorising the iterative loop. In an exam, a recursive Fibonacci with a comment about its cost can earn more than a loop with no explanation.</p></div><div class="practice"><div class="ph"><h4>Check yourself</h4><span>4 questions</span></div><ol><li>Why does <code>fib_rec(40)</code> take so much longer than <code>fib_iter(40)</code>?<details class="qa"><summary>Answer</summary><div><p>The recursive version recomputes the same subproblems exponentially many times. The iterative version computes each value once, in order, using the previous two.</p></div></details></li><li>How many values does the iterative version store?<details class="qa"><summary>Answer</summary><div><p>Three: <code>a</code>, <code>b</code>, <code>c</code>. After each step, <code>a</code> and <code>b</code> hold the last two values; <code>c</code> is the new one.</p></div></details></li><li>What is the time complexity of each?<details class="qa"><summary>Answer</summary><div><p>Iterative O(n). Naive recursive O(2^n) — more precisely exponential in <code>n</code>, since the call count is <code>2·F(n+1) − 1</code>.</p></div></details></li><li>Could memoisation make the recursive version as fast as the loop?<details class="qa"><summary>Answer</summary><div><p>Yes, in O(n) time, but it needs O(n) storage for the cache plus the stack. The iterative version achieves O(n) time and O(1) storage, which is better for this particular recurrence.</p></div></details></li></ol></div>
+</article>
+
+<article class="sess" id="u4s12" data-sid="u4s12" >
+<header class="shead">
+<button class="donebtn" type="button" aria-pressed="false">Mark done</button>
+<p class="sk"><b>S12</b> 50 min</p>
+<h2>Unit 4 review and CLA-2 drill</h2>
+</header>
+<p class="goal"><b>Goal</b><span>Consolidate nested loops, matrices and algorithm cost, and practise CLA-2 shapes.</span></p>
+<p>Unit 4 is about structure and cost. Nested loops create shape and quadratic work; matrices add a second index; sorting and searching are the first algorithms with meaningful trade-offs; recursion and iteration are two ways to express repetition, not a moral choice.</p><div class="tw"><table class=""><caption>The unit in nine lines</caption><thead><tr><th>Idea</th><th>The one thing to remember</th></tr></thead><tbody><tr><td>Nested loops</td><td>total iterations multiply; name the indices</td></tr><tr><td>Patterns</td><td>inner bound may depend on the outer index</td></tr><tr><td>2-D arrays</td><td>row-major; <code>m[r][c]</code>; second dimension in parameters</td></tr><tr><td>Matrix operations</td><td>check dimensions before writing the loops</td></tr><tr><td>Bubble sort</td><td>adjacent swaps, shrinking range, O(n²), stable</td></tr><tr><td>Binary search</td><td>sorted data only, halve the range, O(log n)</td></tr><tr><td>break / continue</td><td>nearest loop; <code>break</code> does not exit two</td></tr><tr><td>Recursion vs iteration</td><td>same big-O is not the same memory</td></tr><tr><td>Choosing</td><td>state the cost, not just the answer</td></tr></tbody></table></div><h4 class="st">CLA-2 style questions</h4><div class="practice"><div class="ph"><h4>Rapid round</h4><span>6 questions · answers folded</span></div><ol><li><b>Trace.</b> How many times does the inner statement run? <code>for (i=0;i&lt;4;i++) for (j=0;j&lt;3;j++) count++;</code><details class="qa"><summary>Answer</summary><div><p>12. Four outer iterations times three inner ones.</p></div></details></li><li><b>Write.</b> The condition for a 3 × 3 identity matrix.<details class="qa"><summary>Answer</summary><div><p><code>m[r][c] == (r == c ? 1 : 0)</code> for every cell. Equivalently, check that diagonal cells are 1 and all others 0.</p></div></details></li><li><b>Explain.</b> Why can binary search not run on unsorted data?<details class="qa"><summary>Answer</summary><div><p>It eliminates half the range based on one comparison. Without order, the eliminated half might contain the key, so the algorithm's central assumption is false.</p></div></details></li><li><b>Predict.</b> After one pass of bubble sort on <code>{3, 1, 2}</code>, what is the array?<details class="qa"><summary>Answer</summary><div><p><code>{1, 2, 3}</code>. The pass compares 3/1 (swap), then 3/2 (swap); 3 reaches the end and the rest happen to be sorted.</p></div></details></li><li><b>Compare.</b> One sentence each: when is recursion better than iteration?<details class="qa"><summary>Answer</summary><div><p>Recursion is better when the problem's definition is recursive and the depth is small (trees, divide and conquer). Iteration is better when the depth is unbounded or the recurrence recomputes overlapping subproblems.</p></div></details></li><li><b>Write.</b> The bounds for multiplying an <code>m × n</code> matrix by an <code>n × p</code> matrix.<details class="qa"><summary>Answer</summary><div><p><code>i &lt; m</code>, <code>j &lt; p</code>, <code>k &lt; n</code>. The shared dimension <code>n</code> is the inner loop; the result is <code>m × p</code>.</p></div></details></li></ol></div><div class="call key"><b class="lab">Ten-mark question: “Write a program to sort 10 numbers and search for a given value.”</b><p><b>Plan.</b> (1) Read into <code>int a[10]</code>. (2) Bubble sort with the shrinking bound. (3) Print the sorted array. (4) Read the key. (5) Binary search with <code>low &lt;= high</code> and <code>mid ± 1</code>. (6) Report the index or “not found”. <b>Marks come from</b> the sort being correct before the search, the loop bounds, and the not-found path — not from extra features.</p></div><p>Unit 5 moves from many values of one type to records with several fields, and from fixed-size storage to memory requested while the program runs.</p>
+</article>
+<nav class="pager" aria-label="Unit navigation"><a href="unit3.html"><span>Previous unit</span><b>Arrays, strings &amp; iteration</b></a><a class="r" href="unit5.html"><span>Next unit</span><b>Structures, memory &amp; files →</b></a></nav>
+</main></div>
+<div class="status" aria-hidden="true"><span><b>Unit 4</b> · <span class="sn">S1</span> · Loops</span><span class="pc">0%</span></div>
+<footer class="wrap foot">
+  <div><span class="big">C.</span><br>Programming for Problem Solving · 26CSE1002J</div>
+  <div>Five units · sixty sessions<br>Compiled for the 2026 syllabus</div>
+  <div><a href="index.html">Course home</a><br><a href="#top">Back to top ↑</a></div>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>
